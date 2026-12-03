@@ -43,8 +43,7 @@ redirect(payment.redirect_url)
 
 <Warning>
   Sans `idempotency_key`, le SDK génère une clé aléatoire à chaque appel : un retry créerait un second
-  paiement. Fournissez une clé stable liée à votre commande. Partenaires SPAY : passez
-  `items=[{'product_id': ..., 'quantity': 1}]`.
+  paiement. Fournissez une clé stable liée à votre commande.
 </Warning>
 
 `hosted_checkout=True` par défaut : `redirect_url` pointe vers le checkout SahelPay. Après un paiement confirmé, le client est renvoyé automatiquement vers `return_url`.
@@ -66,21 +65,15 @@ sahelpay.payment_links.delete(link.id)  # archivage définitif
 
 `title`, `price` et `redirect_url` restent acceptés. Sans montant, le lien est à montant libre (`OPEN`).
 
-## Livraisons webhook et paiement sécurisé
+## Livraisons webhook
 
 ```python
 failed = sahelpay.webhooks.list_logs(status='FAILED', limit=20)
 for log in failed['logs']:
     sahelpay.webhooks.retry(log['id'])
-
-order = sahelpay.secure_orders.create(
-    amount=15000, description='Robe wax taille M',
-    customer_phone='+22370000000', idempotency_key='order-9',
-)
-sahelpay.secure_orders.confirm_delivery(order['id'], '482913')
 ```
 
-Voir [Livraisons et relances](/api-reference/webhooks/deliveries) et [Paiement sécurisé](/api-reference/secure-orders).
+Voir [Livraisons et relances](/api-reference/webhooks/deliveries).
 
 ## Vérifier le statut
 
@@ -164,13 +157,16 @@ def webhook(request):
   Les autres (`invoice.*`, `subscription.*`, `webhook.test`) restent des dictionnaires.
 </Note>
 
-## Fonctions à éviter pour l'instant
+## Fonctions dépréciées
+
+L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guides/orange-account) : SahelPay ne détient pas de solde pour vous. Ces helpers restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés.
 
 | Helper | Raison |
 |--------|--------|
-| `payouts.*` | Refusé par l'API : les transferts automatiques Orange Money ne sont pas disponibles |
-| `refunds.*` | `POST /v1/refunds` répond `503 REFUNDS_UNAVAILABLE` : contactez SahelPay pour rembourser |
-| `withdrawals.*` | Retraits traités manuellement : demandez-les depuis le dashboard |
+| `withdrawals.*` | Plus de solde chez SahelPay, donc rien à retirer |
+| `payouts.*` | Pas de reversement : SahelPay ne détient pas vos fonds |
+| `refunds.*` | Remboursez vos clients depuis votre compte Orange Money (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` / `503 REFUNDS_UNAVAILABLE`) |
+| `secure_orders.*` | [Paiement sécurisé](/api-reference/secure-orders) non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
 | `has_capability()` & co. | Table statique non fiable : seul `ORANGE_MONEY` est disponible |
 | `gateway_stream` | Flux réservé à l'administration SahelPay |
 

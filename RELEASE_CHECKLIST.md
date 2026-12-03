@@ -25,6 +25,7 @@ Use this checklist before publishing new versions.
 - [ ] Simulator run (`mock: true`, amount `4000`, `hosted_checkout: false`) ends `SUCCESS` and delivers a signed `payment.success`.
 - [ ] Every SDK helper hits a route that exists in the backend `openapi.json` (Billing contract: run `scripts/sync-billing-contract.py <fresh-backend-openapi> --revision <SHA> --check` and the offline SDK tests; do not run network smoke tests with invented contacts).
 - [ ] No helper or doc promises removed rails (Wave, Moov, cards), automatic payouts, online refunds, splits or production OPR.
+- [ ] No doc promises products retired on 2026-12-03 (SahelPay commission, balance/withdrawals, secure orders/escrow, SPAY partner programme): merchant money goes directly to the merchant's own Orange Money account.
 
 ## 4) Documentation
 

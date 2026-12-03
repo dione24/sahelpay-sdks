@@ -40,6 +40,7 @@
                             "introduction",
                             "quickstart",
                             "authentication",
+                            "guides/orange-account",
                             "guides/going-live"
                         ]
                     },
@@ -50,7 +51,6 @@
                             "guides/smart-routing",
                             "guides/webhooks",
                             "guides/testing",
-                            "guides/partners",
                             "guides/subscriptions",
                             "guides/customer-portal"
                         ]
@@ -92,12 +92,6 @@
                             "api-reference/payment-links/create",
                             "api-reference/payment-links/get",
                             "api-reference/payment-links/update"
-                        ]
-                    },
-                    {
-                        "group": "Paiement sécurisé",
-                        "pages": [
-                            "api-reference/secure-orders"
                         ]
                     },
                     {

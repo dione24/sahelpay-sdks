@@ -1,6 +1,6 @@
 # SahelPay SDKs (monorepo)
 
-Ce dépôt regroupe les SDKs officiels SahelPay pour intégrer l'API SahelPay (paiements Orange Money, liens de paiement, webhooks, retraits) dans vos applications. Documentation complète : [docs.sahelpay.ml](https://docs.sahelpay.ml).
+Ce dépôt regroupe les SDKs officiels SahelPay pour intégrer l'API SahelPay (paiements Orange Money, liens de paiement, webhooks, abonnements clients) dans vos applications. Documentation complète : [docs.sahelpay.ml](https://docs.sahelpay.ml).
 
 > Statut : JavaScript publié sur npm (`npm install @sahelpay/sdk`). PHP et Python : installation depuis ce dépôt en attendant Packagist et PyPI.
 > En attendant, **clonez ce dépôt** et installez chaque SDK en local.
@@ -33,13 +33,12 @@ Logos officiels (SVG/PNG), règles d'usage, bouton « Payer avec SahelPay » (HT
 ## Ce qui est disponible côté API
 
 - **Orange Money (Mali) est le seul moyen de paiement.** Wave, Moov, les cartes et les autres agrégateurs ont été retirés : tout autre `provider` est rejeté (`400`).
-- **Sandbox gratuite** avec les clés `sk_test_...`. **Sans abonnement** : encaisser en live exige un KYC approuvé et un accès production ouvert par SahelPay.
-- **Pas de plafond de forfait** : seuls les plafonds liés à votre niveau KYC s'appliquent (`403 KYC_PAYMENT_LIMIT_EXCEEDED`).
+- **L'argent va directement sur le compte Orange Money du marchand.** Le marchand connecte son propre compte Orange Money Web Paiement (Client ID, Client Secret, Merchant Key) ; SahelPay ouvre chaque paiement avec ses clés et ne détient jamais les fonds. Voir [Connecter votre compte Orange Money](https://docs.sahelpay.ml/guides/orange-account).
+- **Sandbox gratuite** et illimitée avec les clés `sk_test_...`.
+- **Production** : KYC validé, compte Orange Money validé, offre payée (Starter 9 900, Pro 19 900, Entreprise à partir de 49 900 FCFA par mois), puis accès production accordé par SahelPay. **Aucune commission SahelPay, aucun plafond SahelPay** sur le volume encaissé. Voir [Passer en production](https://docs.sahelpay.ml/guides/going-live).
 - `X-Idempotency-Key` **obligatoire** sur `POST /v1/payments`.
-- **Retraits** : demandes traitées manuellement par SahelPay (`POST /v1/withdrawals`, minimum 50 000 FCFA). **Payouts automatiques indisponibles.**
-- **Remboursements en ligne désactivés** (`POST /v1/refunds` → `503`) : passer par le support.
-- **Splits retirés** de l'offre. **OPR** limité à la sandbox.
-- Nouveautés : paiement sécurisé à la livraison (`/v1/secure-orders`, pilote sur activation), Programme Partenaires SPAY (SahelPay vendeur de référence, `items[]` sur les paiements).
+- **Remboursements** : faits par le marchand depuis son compte Orange Money (`POST /v1/refunds` refusé).
+- **Retirés pour les marchands** (helpers SDK conservés mais dépréciés) : solde et retraits, payouts, paiement sécurisé (`/v1/secure-orders`), splits, programme Partenaires SPAY (`items[]`). **OPR** limité à la sandbox.
 
 Voir [l'historique des changements](https://docs.sahelpay.ml/resources/changelog).
 
@@ -50,16 +49,15 @@ Voir [l'historique des changements](https://docs.sahelpay.ml/resources/changelog
 | Paiements (create / status / search / details / reconcile) | ✅ | ✅ | ✅ | ✅ |
 | Polling (attendre un statut final) | ✅ | ✅ | ❌ | ✅ |
 | Option `mock` (simulateur) / `sandbox` (sandbox Orange) | ✅ | ✅ | ✅ | ✅ |
-| `items[]` Partenaires SPAY | ✅ | ✅ | via tableau brut | ❌ |
+| `items[]` Partenaires SPAY | ❌ programme fermé | (déprécié) | (déprécié) | ❌ |
 | Payment Links (create / list / retrieve / activate / deactivate) | ✅ | ✅ | ✅ | ✅ |
 | QR code payment link (`/v1/payment-links/:slug/qr`) | ✅ | ✅ | ✅ | ❌ |
 | Webhook signature verify / construct | ✅ | ✅ | ✅ | ✅ |
-| Retraits : solde / liste / stats / annulation | ✅ | ✅ | ❌ | ✅ |
-| Retraits : création | ✅ | ⚠️ payload obsolète | ❌ | ⚠️ payload obsolète |
-| Paiement sécurisé à la livraison | ✅ (pilote) | ❌ | ❌ | ❌ |
+| Retraits | ❌ pas de solde chez SahelPay | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
+| Paiement sécurisé à la livraison | ❌ non disponible | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
 | Customer Portal | ✅ | ✅ | ✅ | ✅ |
-| Payouts | ❌ indisponible | (helpers présents) | (helpers présents) | (helpers présents) |
-| Remboursements | ❌ `503` | (helpers présents) | (helpers présents) | (helpers présents) |
+| Payouts | ❌ indisponible | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
+| Remboursements | ❌ depuis votre compte Orange | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
 | Billing : plans / abonnements / clients / factures | ✅ `/v1/billing/*` | ✅ 1.3.0 | ✅ 1.3.0 | ✅ 1.3.0 |
 
 > ⚠️ : le helper existe mais appelle une route ou un payload que l'API n'accepte plus. Utilisez l'appel HTTP documenté en attendant la correction du SDK.
@@ -90,12 +88,12 @@ Authorization: Bearer sk_test_...
 X-Idempotency-Key: <une_clé_unique_par_commande>
 ```
 
-Obligatoire sur `POST /v1/payments` et `POST /v1/withdrawals`. Rejouer la même clé renvoie la même ressource ; la même clé avec une demande différente est refusée (`409`). Sur `payments.create()` / `initiate()`, les trois SDKs génèrent une clé aléatoire si vous n'en fournissez pas ; passez une `idempotency_key` stable (liée à la commande) pour que les retries ne créent pas de doublon.
+Obligatoire sur `POST /v1/payments`. Rejouer la même clé renvoie la même ressource ; la même clé avec une demande différente est refusée (`409`). Sur `payments.create()` / `initiate()`, les trois SDKs génèrent une clé aléatoire si vous n'en fournissez pas ; passez une `idempotency_key` stable (liée à la commande) pour que les retries ne créent pas de doublon.
 
 ### Provider
 
 - `ORANGE_MONEY` (alias `ORANGE`, `MOBILE_MONEY`) : seul moyen de paiement.
-- Sur la page Orange, le client voit le libellé `SPAY-<nom du marchand>`.
+- Le paiement est ouvert avec les clés Orange du marchand : l'argent arrive sur son compte Orange Money.
 
 ### Retour vers le marchand
 
@@ -114,7 +112,6 @@ v1 = hex(hmac_sha256(secret=WHSEC, message=t + "." + raw_body))
 Événements émis :
 
 - `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`
-- `secure_order.paid`, `secure_order.released`, `secure_order.refunded`, `secure_order.disputed`, `secure_order.cancelled`
 - `invoice.created`, `subscription.payment_due`, `invoice.paid`, `subscription.renewed`
 - `webhook.test`
 
@@ -265,15 +262,15 @@ Envoyez exactement `Authorization: Bearer sk_test_...` (jamais une clé `pk_...`
 
 ### `401 PRODUCTION_KEY_DISABLED` ou `403 PAID_SUBSCRIPTION_REQUIRED`
 
-La clé live n'est acceptée qu'avec un KYC approuvé et un accès production ouvert par SahelPay. Aucun abonnement n'est requis ; `PAID_SUBSCRIPTION_REQUIRED` n'est renvoyé que si SahelPay réactive un jour l'abonnement plateforme. Voir [Passer en production](https://docs.sahelpay.ml/guides/going-live).
+La clé live n'est acceptée qu'une fois l'accès production accordé par SahelPay (KYC validé, compte Orange Money validé, offre payée). `PAID_SUBSCRIPTION_REQUIRED` : l'offre n'est pas payée ou a expiré. Voir [Passer en production](https://docs.sahelpay.ml/guides/going-live).
+
+### `403 ORANGE_ACCOUNT_REQUIRED` / `403 ORANGE_ACCOUNT_INACTIVE` / `409 PAYMENT_RECREATE_REQUIRED`
+
+Pas de compte Orange Money validé, compte désactivé, ou paiement créé avant la connexion du compte (créez-en un nouveau). Voir [Connecter votre compte Orange Money](https://docs.sahelpay.ml/guides/orange-account).
 
 ### `400 IDEMPOTENCY_KEY_REQUIRED`
 
 Ajoutez `X-Idempotency-Key` (option `idempotency_key` des SDKs).
-
-### `403 PLAN_MONTHLY_VOLUME_EXCEEDED`
-
-Plafond de forfait atteint. Il n'y en a plus par défaut depuis le 17/10/2026 ; ce code ne concerne qu'un compte avec un plafond négocié. Contactez le support.
 
 ### « Invalid webhook signature »
 

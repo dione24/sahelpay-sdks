@@ -13,8 +13,8 @@ La sandbox est **gratuite** et ne demande aucun abonnement. Testez toute votre i
 |---|---------|------------|
 | **URL** | `https://api.sahelpay.ml` | `https://api.sahelpay.ml` |
 | **Clés** | `sk_test_xxx` | `sk_live_xxx` |
-| **Accès** | Gratuit | Sur demande, après validation et contrat distinct |
-| **Transactions** | Sandbox de l'opérateur ou simulateur SahelPay | Réelles, dans le périmètre du contrat |
+| **Accès** | Gratuit, dès l'inscription | Après la [checklist de mise en production](/guides/going-live) |
+| **Transactions** | Sandbox de l'opérateur ou simulateur SahelPay | Réelles, l'argent arrive sur votre compte Orange Money |
 
 Le sandbox est un mode logique porté par la clé `sk_test_...`. N'utilisez pas de base URL différente pour les SDK. Un compte sans accès production fonctionne entièrement en sandbox.
 
@@ -89,14 +89,11 @@ Cet endpoint envoie un événement `webhook.test` vers l'URL webhook configurée
 En sandbox, `GET /v1/webhooks/events` liste les derniers événements émis pour votre compte (utilisé par la CLI de test).
 
 ## Checklist avant production
-
-<CheckboxGroup>
-  <Checkbox>Accès production obtenu sur demande, après validation et contrat distinct (voir [Passer en production](/guides/going-live))</Checkbox>
-  <Checkbox>Clés API production configurées côté serveur</Checkbox>
-  <Checkbox>URL webhook production configurée (HTTPS)</Checkbox>
-  <Checkbox>Vérification de signature implémentée</Checkbox>
-  <Checkbox>`X-Idempotency-Key` envoyé et webhooks dédupliqués</Checkbox>
-  <Checkbox>`return_url` en HTTPS avec votre référence de commande</Checkbox>
-  <Checkbox>Erreurs d'accès et de disponibilité gérées</Checkbox>
-  <Checkbox>Aucune métadonnée `sandbox` / `sahelpay_mock` envoyée en production</Checkbox>
-</CheckboxGroup>
+- [ ] KYC validé, [compte Orange Money](/guides/orange-account) validé, offre payée et accès production accordé (voir [Passer en production](/guides/going-live))
+- [ ] Clés API production configurées côté serveur
+- [ ] URL webhook production configurée (HTTPS)
+- [ ] Vérification de signature implémentée
+- [ ] `X-Idempotency-Key` envoyé et webhooks dédupliqués
+- [ ] `return_url` en HTTPS avec votre référence de commande
+- [ ] Erreurs d'accès et de disponibilité gérées
+- [ ] Aucune métadonnée `sandbox` / `sahelpay_mock` envoyée en production

@@ -23,8 +23,8 @@ Ce document définit le **contrat d'intégration officiel** pour toutes les appl
 ### ⚠️ RÈGLES NON NÉGOCIABLES
 
 1. **L'app marchande est un MERCHANT SahelPay, pas un PSP**
-2. **L'app NE calcule AUCUN frais** - SahelPay gère tout
-3. **L'app NE gère AUCUN solde** - Pas de wallet interne
+2. **L'app NE calcule AUCUN frais** - aucune commission SahelPay ; les frais Orange relèvent du contrat Orange du marchand
+3. **L'app NE gère AUCUN solde** - Pas de wallet interne ; l'argent arrive directement sur le compte Orange Money du marchand
 4. **Toute décision financière vient de SahelPay Core**
 5. **Le webhook SahelPay est la SEULE source de vérité paiement**
 
@@ -85,7 +85,7 @@ Ce document définit le **contrat d'intégration officiel** pour toutes les appl
 2. **Backend crée le paiement** → `POST /v1/payments` vers SahelPay
 3. **SahelPay retourne** → `redirect_url` vers le checkout
 4. **Client redirigé** → Page de paiement SahelPay
-5. **Client paie** → Via Orange Money (seul moyen de paiement ; libellé `SPAY-<nom du marchand>`)
+5. **Client paie** → Via Orange Money (seul moyen de paiement), sur le compte Orange Money du marchand
 6. **Orange confirme** → SahelPay vérifie la confirmation
 7. **Webhook envoyé** → `payment.success` vers l'app ⚠️ **SOURCE DE VÉRITÉ**
 8. **Client redirigé** → Automatiquement vers `return_url` après un paiement **confirmé** (HTTPS, hors domaines SahelPay, sans paramètre ajouté)
@@ -93,9 +93,9 @@ Ce document définit le **contrat d'intégration officiel** pour toutes les appl
 
 ### Prérequis production
 
-- Sandbox (`sk_test_...`) gratuite, sans abonnement.
-- Live (`sk_live_...`) : KYC approuvé, accès production ouvert par SahelPay. Inscription gratuite et sans abonnement : SahelPay facture une commission par transaction réussie.
-- Pas de plafond de forfait : seuls les plafonds liés au niveau KYC s'appliquent (`403 KYC_PAYMENT_LIMIT_EXCEEDED`).
+- Sandbox (`sk_test_...`) gratuite et illimitée, sans engagement.
+- Live (`sk_live_...`) : KYC validé, compte Orange Money du marchand connecté et validé par SahelPay, offre payée (abonnement mensuel), puis accès production accordé par SahelPay. Voir [Passer en production](https://docs.sahelpay.ml/guides/going-live).
+- Aucune commission SahelPay et aucun plafond SahelPay sur le volume encaissé : l'argent arrive directement sur le compte Orange Money du marchand. Voir [Connecter votre compte Orange Money](https://docs.sahelpay.ml/guides/orange-account).
 
 ---
 
@@ -200,7 +200,6 @@ async function createPayment(
     "status": "INITIATED",
     "amount": 5000,
     "amount_charged": 5000,
-    "fee_total": 50,
     "currency": "XOF",
     "redirect_url": "https://app.sahelpay.ml/checkout/8d6f1c2e-4b1a-4c55-9a0e-3f2b7c1d9e10",
     "checkout_url": "https://app.sahelpay.ml/checkout/8d6f1c2e-4b1a-4c55-9a0e-3f2b7c1d9e10",
@@ -234,8 +233,6 @@ async function createPayment(
     "client_reference": "order_abc123",
     "amount": 5000,
     "amount_charged": 5000,
-    "amount_merchant_net": 4950,
-    "fee_total": 50,
     "currency": "XOF",
     "status": "SUCCESS",
     "provider": "orange_webpay_ml",
@@ -378,9 +375,10 @@ if (existing && ["success", "failed", "expired"].includes(existing.status)) {
 | ------------------------------------ | --------------------------------------------------------- | --------------------------------------- |
 | `IDEMPOTENCY_KEY_REQUIRED` (400)     | Header `X-Idempotency-Key` absent                         | Toujours l'envoyer                      |
 | `BAD_REQUEST` (400)                  | Montant hors 100–5 000 000, téléphone non international, provider autre qu'Orange | Corriger la requête |
-| `PAID_SUBSCRIPTION_REQUIRED` (403)   | Accès production non en cours (abonnement plateforme désactivé aujourd'hui) | Contacter le support                    |
-| `PLAN_MONTHLY_VOLUME_EXCEEDED` (403) | Plafond négocié atteint (aucun plafond par défaut)         | Contacter le support                    |
-| `KYC_PAYMENT_LIMIT_EXCEEDED` (403)   | Plafond KYC dépassé                                       | Compléter le KYC                        |
+| `PAID_SUBSCRIPTION_REQUIRED` (403)   | Offre SahelPay non payée ou expirée                       | Payer l'offre dans le tableau de bord   |
+| `ORANGE_ACCOUNT_REQUIRED` (403)      | Paiement réel sans compte Orange Money validé             | Connecter le compte (Paramètres → Compte Orange Money) |
+| `ORANGE_ACCOUNT_INACTIVE` (403)      | Compte Orange Money du marchand désactivé                 | Connecter un compte, attendre sa validation |
+| `PAYMENT_RECREATE_REQUIRED` (409)    | Paiement créé avant la connexion du compte Orange Money   | Créer un nouveau paiement               |
 | — (409)                              | Même clé d'idempotence, demande différente                | Vérifier la commande avant de réessayer |
 
 Un paiement expiré (`payment.expired`) ne se relance pas : créez un nouveau paiement avec une nouvelle clé d'idempotence.
@@ -402,7 +400,7 @@ Un paiement expiré (`payment.expired`) ne se relance pas : créez un nouveau pa
 
 3. **NE PAS créer de "wallet" ou stocker de solde**
 
-   - SahelPay gère les fonds
+   - Les fonds sont sur le compte Orange Money du marchand, jamais chez SahelPay
 
 4. **NE PAS marquer "PAID" sans webhook SUCCESS**
 

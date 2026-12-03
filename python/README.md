@@ -39,12 +39,11 @@ Points clés :
 - **Orange Money est le seul moyen de paiement** ; tout autre `provider` est rejeté (`400`).
 - `X-Idempotency-Key` est obligatoire côté API. Sans `idempotency_key`, le SDK génère une clé aléatoire à chaque appel : un retry créerait alors un second paiement. Passez une clé stable liée à votre commande.
 - Après un paiement confirmé, le client est renvoyé automatiquement vers `return_url` (HTTPS, hors domaines SahelPay).
-- `items` (Partenaires SPAY) n'est pas encore exposé : utilisez l'API HTTP pour ces paiements.
 
 ## Sandbox et production
 
-- **Sandbox** (`sk_test_...`) : gratuite, sans abonnement.
-- **Production** (`sk_live_...`) : KYC approuvé, accès production ouvert par SahelPay. Inscription gratuite et sans abonnement : SahelPay facture une commission par transaction réussie. Pas de plafond de forfait : seuls les plafonds KYC s'appliquent.
+- **Sandbox** (`sk_test_...`) : gratuite et illimitée, sans compte Orange Money.
+- **Production** (`sk_live_...`) : KYC validé, [compte Orange Money](https://docs.sahelpay.ml/guides/orange-account) connecté et validé, offre payée (abonnement mensuel), puis accès production accordé par SahelPay. L'argent arrive directement sur votre compte Orange Money. Aucune commission SahelPay, aucun plafond SahelPay sur le volume encaissé.
 
 ## Tests
 
@@ -100,21 +99,6 @@ links = client.payment_links.list()
 client.payment_links.deactivate(link.id)
 ```
 
-### Retraits
-
-Demandes de retrait **traitées manuellement** par SahelPay (minimum 50 000 FCFA, frais 1 % minimum 100 FCFA).
-
-```python
-balance = client.withdrawals.balance()
-quote = client.withdrawals.quote(50000)
-withdrawal = client.withdrawals.create(
-    amount=50000,
-    phone_number="+22370000000",
-    quoted_fee=quote.get("fee"),
-    idempotency_key="wd-order-1",
-)
-client.withdrawals.cancel("withdrawal_id")  # demande encore PENDING
-
 ### Webhooks
 
 ```python
@@ -143,7 +127,7 @@ def webhook():
     return {"received": True}
 ```
 
-Événements émis : `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`, `secure_order.*`, `invoice.created`, `invoice.paid`, `subscription.payment_due`, `subscription.renewed`, `subscription.cancelled`, `webhook.test`. `construct_event()` convertit `data` en `Payment` uniquement pour `payment.*` ; le reste reste un dict.
+Événements émis : `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`, `invoice.created`, `invoice.paid`, `subscription.payment_due`, `subscription.renewed`, `subscription.cancelled`, `webhook.test`. `construct_event()` convertit `data` en `Payment` uniquement pour `payment.*` ; le reste reste un dict.
 
 ### Customer Portal
 
@@ -155,13 +139,17 @@ session = client.portal.create_session(
 # Rediriger le client vers session["url"]
 ```
 
-## Helpers à éviter pour l'instant
+## Helpers à éviter
+
+L'argent de vos ventes arrive directement sur votre compte Orange Money : SahelPay ne détient pas de solde pour vous. Ces helpers restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés.
 
 | Helper | Raison |
 | --- | --- |
-| `payouts.*` | Payouts automatiques indisponibles côté API |
-| `refunds.*` | Remboursements en ligne désactivés (`503`), passer par le support |
-| `has_capability()` & co. | Table statique : seul Orange Money, sans payouts automatiques |
+| `withdrawals.*` | Déprécié : plus de solde chez SahelPay, donc rien à retirer |
+| `payouts.*` | Déprécié : pas de reversement, SahelPay ne détient pas vos fonds |
+| `refunds.*` | Déprécié : remboursez vos clients depuis votre compte Orange Money |
+| `secure_orders.*` | Déprécié : paiement sécurisé non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
+| `has_capability()` & co. | Table statique non fiable : seul Orange Money |
 | `GatewayStream` | Flux réservé à l'administration SahelPay |
 
 ## Gestion des erreurs
@@ -175,7 +163,7 @@ except sahelpay.AuthenticationError as e:   # 401
     print(f"Clé API invalide: {e.code}")
 except sahelpay.ValidationError as e:       # 400
     print(f"Paramètres invalides: {e.code} - {e.message}")
-except sahelpay.APIError as e:              # autres statuts (403 plafond/accès production, 409, 503…)
+except sahelpay.APIError as e:              # autres statuts (403 accès production/offre/compte Orange, 409, 503…)
     print(f"Erreur API: {e.code} - {e.message}")
 except sahelpay.SahelPayError as e:
     print(f"Erreur: {e}")

@@ -38,14 +38,13 @@ Points clés :
 - **Orange Money est le seul moyen de paiement** ; tout autre `provider` / `payment_method` est rejeté (`400`).
 - `X-Idempotency-Key` est obligatoire côté API. Passez `idempotency_key` (stable, liée à votre commande) ; sinon le SDK en génère une aléatoire à chaque appel, ce qui ne protège pas des doublons lors d'un retry.
 - Après un paiement confirmé, le client est renvoyé automatiquement vers `return_url` (HTTPS, hors domaines SahelPay).
-- Partenaires SPAY : passez `items: [{ product_id, quantity }]`.
 
 ## Sandbox et production
 
 La base URL est `https://api.sahelpay.ml` dans tous les cas ; la clé détermine le mode.
 
-- **Sandbox** (`sk_test_...`) : gratuite, sans abonnement.
-- **Production** (`sk_live_...`) : KYC approuvé, accès production ouvert par SahelPay. Inscription gratuite et sans abonnement : SahelPay facture une commission par transaction réussie. Pas de plafond de forfait : seuls les plafonds KYC s'appliquent.
+- **Sandbox** (`sk_test_...`) : gratuite et illimitée, sans compte Orange Money.
+- **Production** (`sk_live_...`) : KYC validé, [compte Orange Money](https://docs.sahelpay.ml/guides/orange-account) connecté et validé, offre payée (abonnement mensuel), puis accès production accordé par SahelPay. L'argent arrive directement sur votre compte Orange Money. Aucune commission SahelPay, aucun plafond SahelPay sur le volume encaissé.
 
 ## Tests
 
@@ -78,7 +77,7 @@ console.log(result.status); // 'INITIATED' | 'PENDING' | 'SUCCESS' | 'FAILED' | 
 
 const p = await sahelpay.payments.retrieve(payment.id);       // GET /v1/payments/{id}/status
 const byOrder = await sahelpay.payments.search("order-123");  // null si introuvable
-const details = await sahelpay.payments.details(payment.id);  // frais, écritures
+const details = await sahelpay.payments.details(payment.id);  // montants, client, URLs
 await sahelpay.payments.reconcile(payment.id);                // revérifier auprès d'Orange
 const final = await sahelpay.payments.poll(payment.id);       // attendre un statut final
 ```
@@ -100,18 +99,6 @@ const links = await sahelpay.paymentLinks.list();
 await sahelpay.paymentLinks.deactivate(link.id);
 const { qr_code } = await sahelpay.paymentLinks.qrCode(link.slug);
 ```
-
-### Retraits
-
-Les retraits de solde vers Orange Money sont des demandes **traitées manuellement** par SahelPay (minimum 50 000 FCFA, frais 1 % minimum 100 FCFA).
-
-```typescript
-const balance = await sahelpay.withdrawals.balance();
-const { withdrawals } = await sahelpay.withdrawals.list({ page: 1, limit: 20 });
-await sahelpay.withdrawals.cancel("withdrawal_id"); // demande encore PENDING
-```
-
-> `withdrawals.create()` envoie un payload obsolète : créez les demandes via `POST /v1/withdrawals` (`amount`, `provider: "ORANGE_MONEY"`, `phone_number`, header `X-Idempotency-Key`) ou le dashboard.
 
 ### Webhooks
 
@@ -144,7 +131,7 @@ app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
 });
 ```
 
-Événements émis : `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`, `secure_order.*`, `invoice.created`, `invoice.paid`, `subscription.payment_due`, `subscription.renewed`, `subscription.cancelled`, `webhook.test`.
+Événements émis : `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`, `invoice.created`, `invoice.paid`, `subscription.payment_due`, `subscription.renewed`, `subscription.cancelled`, `webhook.test`.
 
 ### Billing 1.3.0 — abonnements clients / customer subscriptions
 
@@ -193,13 +180,18 @@ const session = await sahelpay.portal.createSession({
 // Rediriger le client vers session.url
 ```
 
-## Helpers à éviter pour l'instant
+## Helpers à éviter
+
+L'argent de vos ventes arrive directement sur votre compte Orange Money : SahelPay ne détient pas de solde pour vous. Ces helpers restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés.
 
 | Helper | Raison |
 | --- | --- |
-| `payouts.*` | Payouts automatiques indisponibles côté API |
-| `refunds.*` | Remboursements en ligne désactivés (`503`), passer par le support |
-| `hasCapability()` & co. | Table statique : seul Orange Money, sans payouts automatiques |
+| `withdrawals.*` | Déprécié : plus de solde chez SahelPay, donc rien à retirer |
+| `payouts.*` | Déprécié : pas de reversement, SahelPay ne détient pas vos fonds |
+| `refunds.*` | Déprécié : remboursez vos clients depuis votre compte Orange Money |
+| `secureOrders.*` | Déprécié : paiement sécurisé non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
+| `items` (paiements), `product_id` (liens) | Déprécié : programme Partenaires SPAY fermé (`PARTNER_PROGRAMME_CLOSED`) |
+| `hasCapability()` & co. | Table statique non fiable : seul Orange Money |
 | `GatewayEventSource` / `useGatewayStream()` | Retiré de l'export public (flux admin SahelPay) |
 
 ## Gestion des erreurs
@@ -215,10 +207,13 @@ try {
 
     switch (error.code) {
       case "PAID_SUBSCRIPTION_REQUIRED":
-        // Accès production non en cours (aucun abonnement n'est requis aujourd'hui)
+        // Offre SahelPay non payée ou expirée
         break;
-      case "PLAN_MONTHLY_VOLUME_EXCEEDED":
-        // Plafond mensuel atteint
+      case "ORANGE_ACCOUNT_REQUIRED":
+        // Compte Orange Money pas encore connecté ou validé
+        break;
+      case "PAYMENT_RECREATE_REQUIRED":
+        // Paiement créé avant la connexion du compte Orange : en créer un nouveau
         break;
       case "IDEMPOTENCY_KEY_REQUIRED":
         break;

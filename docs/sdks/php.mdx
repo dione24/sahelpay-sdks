@@ -83,24 +83,16 @@ $sahelpay->paymentLinks->delete($link->id); // archivage définitif
 
 `title`, `price` (ou `amount`) et `redirect_url` restent acceptés. Sans montant, le lien est à montant libre (`OPEN`).
 
-## Livraisons webhook et paiement sécurisé
+## Livraisons webhook
 
 ```php
 $failed = $sahelpay->webhooks->logs(['status' => 'FAILED', 'limit' => 20]);
 foreach ($failed->logs as $log) {
     $sahelpay->webhooks->retry($log['id']);
 }
-
-$order = $sahelpay->secureOrders->create([
-    'amount' => 15000,
-    'description' => 'Robe wax taille M',
-    'customer_phone' => '+22370000000',
-    'idempotency_key' => 'order-9',
-]);
-$sahelpay->secureOrders->confirmDelivery($order->id, '482913');
 ```
 
-Voir [Livraisons et relances](/api-reference/webhooks/deliveries) et [Paiement sécurisé](/api-reference/secure-orders).
+Voir [Livraisons et relances](/api-reference/webhooks/deliveries).
 
 ## Tester sans appel opérateur
 
@@ -178,13 +170,17 @@ public function handle(Request $request, SahelPay $sahelpay)
 }
 ```
 
-## Fonctions à éviter pour l'instant
+## Fonctions dépréciées
+
+L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guides/orange-account) : SahelPay ne détient pas de solde pour vous. Ces ressources restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisées.
 
 | Ressource | Raison |
 |-----------|--------|
-| `payouts` | Refusé par l'API : les transferts automatiques Orange Money ne sont pas disponibles |
-| `refunds` | `POST /v1/refunds` répond `503 REFUNDS_UNAVAILABLE` : contactez SahelPay pour rembourser |
-| `withdrawals` | Retraits traités manuellement : demandez-les depuis le dashboard |
+| `withdrawals` | Plus de solde chez SahelPay, donc rien à retirer |
+| `payouts` | Pas de reversement : SahelPay ne détient pas vos fonds |
+| `refunds` | Remboursez vos clients depuis votre compte Orange Money (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` / `503 REFUNDS_UNAVAILABLE`) |
+| `secureOrders` | [Paiement sécurisé](/api-reference/secure-orders) non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
+| `items` (paiements), `product_id` (liens) | [Programme Partenaires SPAY](/guides/partners) fermé (`PARTNER_PROGRAMME_CLOSED`) |
 | `transactions->get()` | Appelle l'endpoint public de statut ; préférez `payments->verify()` |
 
 Les plans, abonnements et clients passent par `/v1/billing/*`.

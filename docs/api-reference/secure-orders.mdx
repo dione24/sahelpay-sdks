@@ -1,55 +1,32 @@
 ---
-title: Paiement sécurisé
-api: POST /v1/secure-orders
-description: "Paiement à la livraison : fonds en séquestre jusqu'au code de l'acheteur"
+title: Paiement sécurisé (non disponible)
+description: "Le paiement sécurisé à la livraison (séquestre) n'est plus proposé aux marchands"
 ---
 
-# Paiement sécurisé
+# Paiement sécurisé : non disponible
 
-L'acheteur paie à la commande ; les fonds restent en séquestre jusqu'à ce que le livreur saisisse le code à 6 chiffres remis à l'acheteur. Fonction activée par marchand, sur demande : sans activation, l’API répond `404 SECURE_ORDERS_DISABLED`.
+<Warning>
+  Depuis le 3 décembre 2026, le paiement sécurisé à la livraison (séquestre) **n'est plus proposé aux marchands**. L'argent de vos ventes arrive directement sur votre compte Orange Money : SahelPay ne conserve pas l'argent de ses marchands et ne peut donc pas le garder en séquestre.
+</Warning>
 
-## Créer une commande
+## Ce que renvoie l'API
 
-```
-POST /v1/secure-orders
-```
+`POST /v1/secure-orders` et le lancement d'une commande sécurisée en production répondent :
 
-| Paramètre | Type | Requis | Description |
-|-----------|------|--------|-------------|
-| `amount` | integer | ✅ | Montant en XOF, 100 à 10 000 000 |
-| `description` | string | ✅ | Visible par l'acheteur, 2 à 200 caractères |
-| `customer_phone` | string | ✅ | Téléphone de l'acheteur (8 à 15 chiffres) |
-| `customer_name` | string | | Nom de l'acheteur |
-| `delivery_deadline_hours` | integer | | Délai de livraison après paiement, 1 à 720 h (défaut 72) |
-| `client_reference` | string | | Votre référence de commande (64 caractères max) |
+| HTTP | Code | Message |
+|------|------|---------|
+| `403` | `SECURE_ORDERS_UNAVAILABLE` | Le paiement sécurisé à la livraison n'est pas disponible : SahelPay ne conserve pas l'argent de ses marchands |
 
-En-tête facultatif `X-Idempotency-Key` : rejouer la même clé renvoie la même commande. Limite : 20 créations par minute.
+## Que faire à la place
 
-```bash
-curl -X POST https://api.sahelpay.ml/v1/secure-orders \
-  -H "Authorization: Bearer sk_test_xxx" \
-  -H "X-Idempotency-Key: order-9" \
-  -H "Content-Type: application/json" \
-  -d '{ "amount": 15000, "description": "Robe wax taille M", "customer_phone": "+22370000000" }'
-```
+Créez un [paiement](/api-reference/payments/create) ou un [lien de paiement](/api-reference/payment-links/create) classique : le client paie, l'argent arrive sur votre compte Orange Money. Les conditions de livraison et de retour restent entre vous et votre client.
 
-La réponse contient la commande et ses liens `buyer_url` (page de paiement de l'acheteur) et `delivery_url` (page du livreur).
+## Méthodes SDK dépréciées
 
-## Autres routes
+Ces méthodes restent dans les SDKs pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisées :
 
-| Endpoint | Méthode | Description |
-|----------|---------|-------------|
-| `/v1/secure-orders` | `GET` | Lister (`status`, `search`, `page`, `limit`) |
-| `/v1/secure-orders/{id}` | `GET` | Détail |
-| `/v1/secure-orders/{id}/cancel` | `POST` | Annuler avant paiement (`reason` facultatif) |
-| `/v1/secure-orders/{id}/confirm-delivery` | `POST` | `{ "code": "482913" }` : confirme la livraison et libère les fonds |
+- JavaScript : `secureOrders.create()` / `list()` / `retrieve()` / `cancel()` / `confirmDelivery()`
+- PHP : `secureOrders->create()` / `all()` / `get()` / `cancel()` / `confirmDelivery()`
+- Python : `secure_orders.create()` / `list()` / `retrieve()` / `cancel()` / `confirm_delivery()`
 
-Statuts : `CREATED` → `PAID_HELD` → `RELEASED`, ou `REFUNDED` / `DISPUTED` / `CANCELLED`. Après 5 codes erronés, la confirmation est bloquée (`429`).
-
-## Webhooks
-
-`secure_order.paid`, `secure_order.released`, `secure_order.refunded`, `secure_order.disputed`, `secure_order.cancelled`.
-
-## SDKs
-
-`secureOrders.create()` / `list()` / `retrieve()` / `cancel()` / `confirmDelivery()` (JS), `secureOrders->create()` / `all()` / `get()` / `cancel()` / `confirmDelivery()` (PHP), `secure_orders.create()` / `list()` / `retrieve()` / `cancel()` / `confirm_delivery()` (Python).
+Les événements `secure_order.*` ne concernent plus les marchands.

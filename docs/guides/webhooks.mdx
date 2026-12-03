@@ -28,22 +28,13 @@ Les webhooks vous notifient en temps réel des changements de statut. Configurez
   `payment.cancelled` figure au catalogue mais un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired`.
 </Note>
 
-### Remboursements et paiement sécurisé
-
-| Événement | Description |
-|-----------|-------------|
-| `refund.pending` | Remboursement demandé, en cours de traitement |
-| `secure_order.paid` | Commande sécurisée payée, fonds en séquestre |
-| `secure_order.released` | Livraison confirmée, fonds libérés |
-| `secure_order.refunded` | Commande remboursée à l'acheteur |
-| `secure_order.disputed` | Litige ouvert par l'acheteur |
-| `secure_order.cancelled` | Commande annulée avant paiement |
-
 ### Autres
 
 | Événement | Description |
 |-----------|-------------|
 | `invoice.created`, `subscription.payment_due`, `invoice.paid`, `subscription.renewed`, `subscription.cancelled` | [Abonnements clients](/guides/subscriptions) |
+
+`refund.pending` et `secure_order.*` figurent encore au catalogue mais ne concernent plus les marchands : les remboursements se font depuis votre compte Orange Money et le paiement sécurisé n'est plus proposé.
 
 
 ## Format du payload (paiement)
