@@ -248,11 +248,7 @@ import SahelPay, {
 
 MIT
 
-La version Billing 1.3.0 est disponible dans les sources taguées `javascript-v1.3.0`.
-Avant d'installer `@sahelpay/sdk@^1.3.0`, vérifiez `npm view @sahelpay/sdk version`.
-Si npm indique encore 1.1.0, clonez ce tag, exécutez `npm ci` puis `npm run build`
-dans `javascript` et installez ce dossier local. La publication npm dépend des accès
-au registre ; une version source taguée n'implique pas sa disponibilité sur npm.
+La version Billing 1.3.0 est publiée sur npm (3 décembre 2026) : `npm install @sahelpay/sdk@^1.3.0`.
 
 ### Cycle Billing après backend #214
 
