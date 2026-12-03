@@ -9,7 +9,7 @@
   JS plans.listPage / Python plans.list_page expose outer pagination.
 - Document persistent creation idempotency and nullable settled send-link replays.
 - Validate all Billing OpenAPI operation bodies/responses and shared fixtures.
-- Keep 1.2.0 tags immutable. Source release only until registry access is restored.
+- Keep 1.2.0 tags immutable. Published on npm on 2026-12-03.
 
 ## 1.2.0 — 2026-10-30
 
