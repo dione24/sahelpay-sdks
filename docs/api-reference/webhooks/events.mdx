@@ -18,15 +18,13 @@ description: "Liste des événements webhook SahelPay"
 | `subscription.payment_due` | Échéance d'abonnement (compatibilité, avec `payment_url`) |
 | `invoice.paid` | Facture réglée |
 | `subscription.renewed` | Abonnement prolongé après paiement |
-| `refund.pending` | Remboursement demandé, en cours de traitement |
-| `secure_order.paid` | Commande sécurisée payée, fonds en séquestre |
-| `secure_order.released` | Livraison confirmée, fonds libérés |
-| `secure_order.refunded` | Commande remboursée à l'acheteur |
-| `secure_order.disputed` | Litige ouvert par l'acheteur |
-| `secure_order.cancelled` | Commande annulée avant paiement |
 | `webhook.test` | Test de connectivité |
 
 Le catalogue à jour est renvoyé par `GET /v1/webhook-event-types`. Un endpoint sans type choisi reçoit tous les événements ; ignorez ceux que vous ne gérez pas.
+
+<Note>
+  `refund.pending` et `secure_order.*` figurent encore au catalogue mais ne concernent plus les marchands : les remboursements se font depuis votre compte Orange Money et le paiement sécurisé n'est plus proposé.
+</Note>
 
 <Note>
   `payment.cancelled` figure au catalogue mais un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired`.

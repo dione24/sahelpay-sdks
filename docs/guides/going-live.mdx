@@ -1,53 +1,68 @@
 ---
 title: Passer en production
-description: "Accès production sur demande, après validation et contrat distinct"
+description: "Checklist : KYC, compte Orange Money validé, offre payée, accès production accordé par SahelPay"
 ---
 
 # Passer en production
 
-SahelPay est une API technique : documentation, sandbox, webhooks signés et idempotence. La sandbox est gratuite, sans limite de durée et ouverte à tous les comptes.
-
-L'accès à la production est **soumis à une validation et à des conditions distinctes** précisant son périmètre et les rôles de chaque partie. Il n'est pas ouvert automatiquement et ne s'active pas en libre-service.
+La sandbox est gratuite, sans limite de durée et sans engagement. Pour encaisser des paiements réels, quatre conditions doivent être réunies. L'accès production n'est **jamais automatique** : SahelPay l'accorde une fois les trois premières remplies.
 
 <Note>
-  SAHEL PAY TECHNOLOGIES (SPAY) n'est pas une banque ni un établissement de paiement agréé par la BCEAO. Les CGU ne couvrent pas l'encaissement pour compte de tiers ni le versement à un partenaire.
+  SAHEL PAY TECHNOLOGIES est un prestataire technique : les fonds ne transitent jamais par SahelPay. L'argent de vos ventes arrive directement sur votre compte Orange Money.
 </Note>
 
-## Demander l'accès production
+## Checklist de mise en production
 
 <Steps>
-  <Step title="Intégrer en sandbox">
-    Terminez votre intégration avec une clé `sk_test_...` : création de paiement, webhooks signés, idempotence. Voir le [guide de tests](/guides/testing).
+  <Step title="1. Vérification d'identité (KYC)">
+    Dans le tableau de bord (**Mise en service**) : pièce d'identité et selfie ; pour une entreprise, RCCM, NIF et statuts. SahelPay valide le dossier.
   </Step>
-  <Step title="Envoyer une demande">
-    Écrivez à [support@sahelpay.africa](mailto:support@sahelpay.africa?subject=Demande%20d%27acc%C3%A8s%20SahelPay) en décrivant votre activité et votre cas d'usage.
+  <Step title="2. Compte Orange Money connecté et validé">
+    **Paramètres → Compte Orange Money** : Client ID, Client Secret et Merchant Key de votre contrat « Orange Money Web Paiement ». SahelPay teste la connexion, puis l'équipe valide le compte. Voir [Connecter votre compte Orange Money](/guides/orange-account).
   </Step>
-  <Step title="Validation">
-    SahelPay étudie la demande. Les vérifications nécessaires (identité, activité) vous sont précisées à ce moment.
+  <Step title="3. Offre payée">
+    Choisissez et payez votre offre dans le tableau de bord (**Frais et tarifs**). L'abonnement se paie chaque mois par Orange Money, sans engagement.
   </Step>
-  <Step title="Contrat distinct">
-    Si la demande est retenue, un contrat séparé définit le périmètre du service et les rôles de chaque partie. Les clés `sk_live_...` ne sont utilisables qu'une fois ce contrat en place.
+  <Step title="4. Accès production accordé par SahelPay">
+    SahelPay ouvre l'accès production de votre compte. Vos clés `sk_live_...` sont alors acceptées et vos paiements réels arrivent sur votre compte Orange Money.
   </Step>
 </Steps>
+- [ ] KYC validé
+- [ ] Compte Orange Money connecté et validé par SahelPay
+- [ ] Offre payée et en cours
+- [ ] Accès production accordé par SahelPay
 
-## Sans accès production
+## Offres
 
-- Tout le compte fonctionne en sandbox, gratuitement.
-- Une clé `sk_live_...` utilisée sans accès production est refusée (jamais simulée) : un vrai client ne doit jamais croire avoir payé.
+| Offre | Prix mensuel (FCFA) | Pour qui |
+|-------|---------------------|----------|
+| **Starter** | 9 900 | Démarrer : 10 liens de paiement, QR Stand, API, webhooks, tableau de bord sur 31 jours, support standard |
+| **Pro** | 19 900 | TPME et e-commerce : liens illimités, rapports toutes périodes, export CSV/Excel et journal comptable SYSCOHADA, page de paiement à vos couleurs (logo), support prioritaire |
+| **Entreprise** | à partir de 49 900 | Plateformes et gros volumes : offre attribuée par SahelPay après échange, accompagnement dédié |
 
-| Code | HTTP | Signification |
-|------|------|---------------|
-| `PRODUCTION_KEY_DISABLED` | 401 | Accès production non ouvert pour ce compte |
-| `PAID_SUBSCRIPTION_REQUIRED` | 403 | Le compte n'a pas d'accès production en cours |
-| `MERCHANT_PAYMENT_DISABLED` | 403 | Le compte n'est pas autorisé à créer ce paiement en production |
+- **Aucune commission SahelPay** sur vos paiements.
+- **Aucun plafond SahelPay** sur le volume encaissé : vous encaissez autant que vous voulez sur votre compte Orange Money.
+- Les frais Orange Money restent entre vous et Orange, selon votre contrat.
+- Le mode test reste gratuit et illimité.
+
+## Si une condition manque
+
+Une clé `sk_live_...` n'est jamais simulée : un vrai client ne doit jamais croire avoir payé.
+
+| HTTP | Code | Condition manquante | Que faire |
+|------|------|---------------------|-----------|
+| `401` | `PRODUCTION_KEY_DISABLED` | Accès production non ouvert | Terminez la checklist ; SahelPay ouvre ensuite l'accès |
+| `403` | `PAID_SUBSCRIPTION_REQUIRED` | Offre non payée ou expirée | Payez votre offre dans **Frais et tarifs** |
+| `403` | `ORANGE_ACCOUNT_REQUIRED` | Pas de compte Orange Money validé | [Connectez votre compte](/guides/orange-account) et attendez sa validation |
+| `403` | `ORANGE_ACCOUNT_INACTIVE` | Compte Orange Money désactivé | Connectez un compte et attendez sa validation |
+| `409` | `PAYMENT_RECREATE_REQUIRED` | Paiement créé avant la connexion du compte | Créez un nouveau paiement |
+| `403` | `MERCHANT_PAYMENT_DISABLED` | Compte non autorisé à créer ce paiement | Contactez [support@sahelpay.africa](mailto:support@sahelpay.africa) |
 
 ## Checklist technique
-
-<CheckboxGroup>
-  <Checkbox>Intégration validée de bout en bout en sandbox</Checkbox>
-  <Checkbox>Clé secrète stockée côté serveur uniquement</Checkbox>
-  <Checkbox>URL webhook en HTTPS et signature vérifiée</Checkbox>
-  <Checkbox>`X-Idempotency-Key` envoyé sur chaque création</Checkbox>
-  <Checkbox>Aucune métadonnée `sandbox` / `sahelpay_mock` en production (refusées)</Checkbox>
-  <Checkbox>Erreurs `401` / `403` gérées sans afficher un faux succès au client</Checkbox>
-</CheckboxGroup>
+- [ ] Intégration validée de bout en bout en sandbox
+- [ ] Clé secrète stockée côté serveur uniquement
+- [ ] URL webhook en HTTPS et signature vérifiée
+- [ ] `X-Idempotency-Key` envoyé sur chaque création
+- [ ] Aucune métadonnée `sandbox` / `sahelpay_mock` en production (refusées)
+- [ ] Erreurs `401` / `403` / `409` gérées sans afficher un faux succès au client
+- [ ] Procédure de remboursement prévue depuis votre compte Orange Money

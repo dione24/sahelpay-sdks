@@ -5,6 +5,18 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 3 décembre 2026 — l'argent va directement sur votre compte Orange Money
+
+SahelPay devient un logiciel d'encaissement : abonnement mensuel, sans commission. Ce changement remplace le modèle « commission par transaction » du 17 octobre.
+
+- **Compte Orange Money du marchand** : pour encaisser en réel, connectez votre propre compte Orange Money Web Paiement (**Paramètres → Compte Orange Money**). SahelPay teste la connexion, puis valide le compte. Chaque paiement réel est ouvert avec vos clés et l'argent arrive directement chez vous. Voir [Connecter votre compte Orange Money](/guides/orange-account).
+- **Abonnement sans commission** : Starter 9 900, Pro 19 900, Entreprise à partir de 49 900 FCFA par mois. Aucune commission SahelPay, aucun plafond SahelPay sur le volume encaissé. Le mode test reste gratuit.
+- **Mise en production** : KYC validé, compte Orange Money validé, offre payée, puis accès production accordé par SahelPay. Voir [Passer en production](/guides/going-live).
+- **Nouvelles erreurs** : `403 ORANGE_ACCOUNT_REQUIRED`, `403 ORANGE_ACCOUNT_INACTIVE`, `409 PAYMENT_RECREATE_REQUIRED`, `403 PAID_SUBSCRIPTION_REQUIRED` (offre non payée). Voir [Codes d'erreur](/resources/error-codes#compte-orange-money-et-production).
+- **Remboursements** : faits par le marchand depuis son compte Orange Money ; l'API refuse (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED`).
+- **Retirés pour les marchands** : solde chez SahelPay, retraits, reversements, [paiement sécurisé](/api-reference/secure-orders) (`SECURE_ORDERS_UNAVAILABLE`), paiements fractionnés, [programme Partenaires SPAY](/guides/partners) (`PARTNER_PROGRAMME_CLOSED`), commission SahelPay. Les helpers SDK correspondants (`withdrawals`, `payouts`, `refunds`, `secureOrders`, `items`) restent présents mais sont dépréciés.
+- Inchangés : webhooks signés, idempotence, checkout hébergé, liens de paiement, abonnements clients, portail client.
+
 ## 3 décembre 2026 — `@sahelpay/sdk` 1.3.0 sur npm
 
 - Le SDK JavaScript 1.3.0 (Billing : essais, accès, relances en aperçu, pagination) est publié sur npm : `npm install @sahelpay/sdk@^1.3.0`. PHP et Python : installation depuis le dépôt, en attendant Packagist et PyPI.

@@ -44,8 +44,8 @@ La base URL est `https://api.sahelpay.ml` en sandbox comme en production : la cl
 
 ## Sandbox et production
 
-- **Sandbox** (`sk_test_...`) : gratuite, sans abonnement.
-- **Production** (`sk_live_...`) : KYC approuvé, accès production ouvert par SahelPay. Inscription gratuite et sans abonnement : SahelPay facture une commission par transaction réussie. Pas de plafond de forfait : seuls les plafonds KYC s'appliquent.
+- **Sandbox** (`sk_test_...`) : gratuite et illimitée, sans compte Orange Money.
+- **Production** (`sk_live_...`) : KYC validé, [compte Orange Money](https://docs.sahelpay.ml/guides/orange-account) connecté et validé, offre payée (abonnement mensuel), puis accès production accordé par SahelPay. L'argent arrive directement sur votre compte Orange Money. Aucune commission SahelPay, aucun plafond SahelPay sur le volume encaissé.
 
 ## Paiements Orange Money
 
@@ -71,7 +71,6 @@ header('Location: ' . $payment->redirect_url); // checkout SahelPay (hosted_chec
 
 - `X-Idempotency-Key` est obligatoire côté API. Sans `idempotency_key`, le SDK génère une clé aléatoire à chaque appel : un retry créerait alors un second paiement. Passez une clé stable liée à votre commande.
 - Après un paiement confirmé, le client est renvoyé automatiquement vers `return_url` (HTTPS, hors domaines SahelPay).
-- Partenaires SPAY : ajoutez `'items' => [['product_id' => '...', 'quantity' => 1]]` (transmis tel quel).
 
 ### Vérifier le statut
 
@@ -161,7 +160,7 @@ http_response_code(200);
 echo json_encode(['received' => true]);
 ```
 
-Événements émis : `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`, `secure_order.*`, `invoice.created`, `invoice.paid`, `subscription.payment_due`, `subscription.renewed`, `subscription.cancelled`, `webhook.test`. Aucun `payout.*`, `refund.*` ni `payment.cancelled`.
+Événements émis : `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`, `invoice.created`, `invoice.paid`, `subscription.payment_due`, `subscription.renewed`, `subscription.cancelled`, `webhook.test`. Aucun `payout.*`, `refund.*` ni `payment.cancelled`.
 
 ## Intégration Laravel
 
@@ -218,18 +217,23 @@ try {
     // 400 / 422 : getErrorCode() = error.code (BAD_REQUEST, VALIDATION_ERROR, …)
     print_r($e->getErrors()); // error.details
 } catch (ApiException $e) {
-    // 403 (accès production, plafond), 409, 503…
+    // 403 (accès production, offre, compte Orange Money), 409, 503…
     echo $e->getErrorCode() . ' - ' . $e->getMessage();
     echo $e->getHttpStatus();
 }
 ```
 
-## Ressources à éviter pour l'instant
+## Ressources dépréciées
+
+L'argent de vos ventes arrive directement sur votre compte Orange Money : SahelPay ne détient pas de solde pour vous. Ces ressources restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés.
 
 | Ressource | Raison |
 | --- | --- |
-| `payouts` | Payouts automatiques indisponibles côté API ; utilisez `withdrawals` |
-| `refunds` | Remboursements en ligne désactivés (`503`), passer par le support |
+| `withdrawals` | Plus de solde chez SahelPay, donc rien à retirer |
+| `payouts` | Pas de reversement : SahelPay ne détient pas vos fonds |
+| `refunds` | Remboursez vos clients depuis votre compte Orange Money |
+| `secureOrders` | Paiement sécurisé non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
+| `items` (paiements), `product_id` (liens) | Programme Partenaires SPAY fermé (`PARTNER_PROGRAMME_CLOSED`) |
 
 ## Support
 

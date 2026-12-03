@@ -1,11 +1,15 @@
 ---
 title: Introduction
-description: "Documentation de l’API technique SahelPay : sandbox, webhooks signés et idempotence."
+description: "Logiciel d’encaissement pour les entreprises au Mali : l’argent va directement sur votre compte Orange Money."
 ---
 
 # Bienvenue sur SahelPay
 
-SahelPay est une API technique de paiement au Mali : documentation, sandbox, webhooks signés et idempotence. Un seul moyen de paiement est disponible : le mobile money au Mali (`ORANGE_MONEY`). Toute autre valeur de `provider` est rejetée avec une erreur `400`.
+SahelPay est un logiciel d'encaissement pour les entreprises au Mali : liens de paiement, QR « Mon Stand », page de paiement hébergée, API et webhooks signés, factures, abonnements de vos clients, portail client, reçus et tableau de bord.
+
+**L'argent va directement sur votre compte Orange Money.** Vous connectez votre propre compte Orange Money marchand ; SahelPay ouvre chaque paiement avec vos clés. SahelPay ne détient jamais vos fonds, ne les reverse pas et ne fait aucun retrait pour vous.
+
+Un seul moyen de paiement est disponible : Orange Money au Mali (`ORANGE_MONEY`). Toute autre valeur de `provider` est rejetée avec une erreur `400`.
 
 ## Pourquoi SahelPay ?
 
@@ -26,7 +30,7 @@ SahelPay est une API technique de paiement au Mali : documentation, sandbox, web
     `X-Idempotency-Key` sur chaque création : un retry ne crée jamais de doublon
   </Card>
   <Card title="Sandbox gratuite" icon="flask">
-    Testez toute l'intégration sans abonnement
+    Mode test gratuit et illimité, sans engagement
   </Card>
   <Card title="Abonnements clients" icon="repeat">
     Plans récurrents et portail client self-service
@@ -50,8 +54,9 @@ sequenceDiagram
     SahelPay-->>Votre App: redirect_url
     Votre App->>Client: Redirection
     Client->>SahelPay: Checkout
-    SahelPay->>Op: Initie le paiement
+    SahelPay->>Op: Initie le paiement (vos clés Orange)
     Op-->>Client: Validation par le client
+    Note over Op: L'argent arrive sur votre compte Orange Money
     SahelPay->>Votre App: Webhook payment.success
     SahelPay-->>Client: Retour vers votre return_url (après confirmation)
 ```
@@ -59,17 +64,20 @@ sequenceDiagram
 ## Premiers pas
 
 <Steps>
-  <Step title="Demander l'accès">
-    L'ouverture de compte se fait sur demande : écrivez à [support@sahelpay.africa](mailto:support@sahelpay.africa?subject=Demande%20d%27acc%C3%A8s%20SahelPay)
+  <Step title="Créer un compte">
+    Inscription gratuite sur [app.sahelpay.ml/register](https://app.sahelpay.ml/register). Le mode test est disponible tout de suite.
   </Step>
   <Step title="Récupérer vos clés API">
-    Dans le dashboard, section **Développeurs** → **Clés API**
+    Dans le dashboard, section **Développeurs** → **Clés API** (`sk_test_...` pour la sandbox).
   </Step>
   <Step title="Intégrer en sandbox">
     Suivez le [guide de démarrage rapide](/quickstart). La sandbox est gratuite.
   </Step>
+  <Step title="Connecter votre compte Orange Money">
+    Voir [Connecter votre compte Orange Money](/guides/orange-account).
+  </Step>
   <Step title="Passer en production">
-    Sur demande, après validation et contrat distinct : voir [Passer en production](/guides/going-live).
+    KYC validé, compte Orange Money validé, offre payée, puis accès production accordé par SahelPay : voir [Passer en production](/guides/going-live).
   </Step>
 </Steps>
 
@@ -77,12 +85,12 @@ sequenceDiagram
 
 | Environnement | URL | Clés | Accès |
 |---------------|-----|------|-------|
-| **Sandbox** | `https://api.sahelpay.ml` | `sk_test_xxx` | Gratuit |
-| **Production** | `https://api.sahelpay.ml` | `sk_live_xxx` | Sur demande, après validation et contrat distinct |
+| **Sandbox** | `https://api.sahelpay.ml` | `sk_test_xxx` | Gratuit, dès l'inscription |
+| **Production** | `https://api.sahelpay.ml` | `sk_live_xxx` | Après la [checklist de mise en production](/guides/going-live) |
 
-<Note>
-  L'accès à la production est soumis à une validation et à des conditions distinctes précisant son périmètre et les rôles de chaque partie. Voir [Passer en production](/guides/going-live).
-</Note>
+## Tarifs
+
+Abonnement mensuel, **sans commission SahelPay** sur vos paiements et **sans plafond SahelPay** sur le volume encaissé : Starter 9 900 FCFA, Pro 19 900 FCFA, Entreprise à partir de 49 900 FCFA. Les frais Orange Money restent entre vous et Orange, selon votre contrat. Détail des offres : [Passer en production](/guides/going-live#offres).
 
 ## Méthode de paiement
 
@@ -100,11 +108,10 @@ sequenceDiagram
 - **Liens de paiement** : liens réutilisables à montant fixe ou libre
 - **Webhooks** : notifications signées pour chaque changement de statut
 - **Idempotence** : création rejouable sans doublon
-- **Programme Partenaires SPAY** : SahelPay vend en son nom les produits validés de votre catalogue
 - **Abonnements clients** et **Customer Portal**
 
 Logos, bouton « Payer avec SahelPay » et liens utiles pour votre intégration : voir le [kit développeur et logos](/resources/brand-kit).
 
 <Note>
-  SAHEL PAY TECHNOLOGIES (SPAY) n'est pas une banque ni un établissement de paiement agréé par la BCEAO.
+  SAHEL PAY TECHNOLOGIES (SPAY) est un prestataire technique : les fonds ne transitent jamais par SahelPay.
 </Note>

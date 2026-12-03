@@ -41,7 +41,6 @@ POST /v1/payments
 | `success_url` / `cancel_url` | string | | URLs complémentaires conservées sur le paiement |
 | `hosted_checkout` | boolean | | `true` : `redirect_url` = checkout hébergé SahelPay. `false` (défaut API) : initiation immédiate, `redirect_url` = page de l’opérateur. Les SDKs envoient `true` par défaut |
 | `metadata` | object | | Données libres. `sahelpay_mock: true` (simulateur) ou `sandbox: true` (sandbox de l'opérateur) en test uniquement ; `marketplace` (objet, champs filtrés) |
-| `items` | array | | Partenaires SPAY : `[{ "product_id": "...", "quantity": 1 }]` (1 à 50 lignes). Obligatoire en production pour un partenaire validé ; `amount` doit égaler le total du catalogue |
 
 Les champs inconnus sont refusés (`400`).
 
@@ -153,9 +152,12 @@ $payment = $sahelpay->payments->initiate([
 |------|------|-------|
 | `400` | `IDEMPOTENCY_KEY_REQUIRED` | Header `X-Idempotency-Key` absent |
 | `400` | `BAD_REQUEST` | Champ invalide, provider autre que `ORANGE_MONEY`, métadonnées de test en production, moyen de paiement indisponible |
-| `400` | `PARTNER_*` | Règles du [Programme Partenaires SPAY](/guides/partners) |
 | `401` | `PRODUCTION_KEY_DISABLED` | Clé live sans accès production |
-| `403` | `PAID_SUBSCRIPTION_REQUIRED` | Pas d'accès production en cours |
+| `403` | `PAID_SUBSCRIPTION_REQUIRED` | Offre SahelPay non payée ou expirée |
+| `403` | `ORANGE_ACCOUNT_REQUIRED` | Paiement réel sans [compte Orange Money](/guides/orange-account) validé |
+| `403` | `ORANGE_ACCOUNT_INACTIVE` | Compte Orange Money désactivé (au lancement du paiement) |
 | `403` | `MERCHANT_PAYMENT_DISABLED` | Le compte n'est pas autorisé à créer ce paiement |
+| `403` | `PARTNER_PROGRAMME_CLOSED` | `items` en production : le [programme Partenaires SPAY](/guides/partners) est fermé |
 | `409` | — | Même clé d'idempotence, demande différente |
+| `409` | `PAYMENT_RECREATE_REQUIRED` | Paiement créé avant la connexion du compte Orange Money (au lancement) : créez-en un nouveau |
 | `429` | `RATE_LIMIT_EXCEEDED` | Plus de 10 créations par minute |

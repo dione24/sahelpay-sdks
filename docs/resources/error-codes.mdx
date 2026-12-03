@@ -35,7 +35,6 @@ description: "Codes d'erreur renvoyés par l'API SahelPay"
 | `INVALID_API_KEY` | 401 | Clé inconnue ou révoquée |
 | `MERCHANT_INACTIVE` | 401 | Compte marchand désactivé |
 | `PRODUCTION_KEY_DISABLED` | 401 | Clé live alors que la production n'est pas ouverte pour ce compte |
-| `PAID_SUBSCRIPTION_REQUIRED` | 403 | Clé live ou paiement live sans accès production en cours |
 
 ## Création de paiement
 
@@ -48,15 +47,34 @@ description: "Codes d'erreur renvoyés par l'API SahelPay"
 | — | 409 | Même `X-Idempotency-Key` réutilisée pour une demande différente |
 | `RATE_LIMIT_EXCEEDED` | 429 | Plus de 10 créations par minute |
 
-## Programme Partenaires SPAY
+## Compte Orange Money et production
 
-| Code | HTTP | Description |
-|------|------|-------------|
-| `PARTNER_PRODUCT_REQUIRED` | 400 | Paiement ou lien live sans produit du catalogue validé |
-| `PARTNER_ITEMS_INVALID` | 400 | `items` mal formé |
-| `PARTNER_PRODUCT_NOT_FOUND` | 400 | Produit inconnu |
-| `PARTNER_PRODUCT_NOT_APPROVED` | 400 | Produit non validé par SahelPay |
-| `PARTNER_AMOUNT_MISMATCH` | 400 | `amount` différent du total du catalogue |
+Ces erreurs ne concernent que les paiements réels (clé `sk_live_...`). Voir [Passer en production](/guides/going-live) et [Connecter votre compte Orange Money](/guides/orange-account).
+
+| Code | HTTP | Cause | Que faire |
+|------|------|-------|-----------|
+| `PAID_SUBSCRIPTION_REQUIRED` | 403 | Offre SahelPay non payée ou expirée | Payez votre offre dans le tableau de bord (**Frais et tarifs**). La sandbox reste gratuite |
+| `ORANGE_ACCOUNT_REQUIRED` | 403 | Paiement réel sans compte Orange Money validé | Connectez votre compte (**Paramètres → Compte Orange Money**) et attendez sa validation par SahelPay |
+| `ORANGE_ACCOUNT_INACTIVE` | 403 | Le compte Orange Money du marchand a été désactivé. Aucun paiement n'a été lancé | Connectez un compte et attendez sa validation, puis créez un nouveau paiement |
+| `PAYMENT_RECREATE_REQUIRED` | 409 | Paiement créé avant la connexion de votre compte Orange Money | Créez un nouveau paiement (nouvelle `X-Idempotency-Key`) et redirigez le client vers le nouveau lien |
+
+`ORANGE_ACCOUNT_INACTIVE` et `PAYMENT_RECREATE_REQUIRED` peuvent aussi apparaître au lancement du paiement (ouverture du checkout hébergé par le client), pas seulement à la création.
+
+## Remboursements
+
+L'argent de vos ventes est sur votre compte Orange Money : remboursez vos clients depuis ce compte.
+
+| Code | HTTP | Cause | Que faire |
+|------|------|-------|-----------|
+| `DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` | 400 | Paiement encaissé directement sur votre compte Orange Money : SahelPay ne détient pas ces fonds | Remboursez le client depuis votre compte Orange Money |
+| `REFUNDS_UNAVAILABLE` | 503 | Remboursements en ligne fermés | Remboursez le client depuis votre compte Orange Money |
+
+## Fonctions retirées
+
+| Code | HTTP | Cause |
+|------|------|-------|
+| `PARTNER_PROGRAMME_CLOSED` | 403 | Paiement ou lien live du [programme Partenaires SPAY](/guides/partners), fermé |
+| `SECURE_ORDERS_UNAVAILABLE` | 403 | [Paiement sécurisé](/api-reference/secure-orders) (séquestre), non disponible |
 
 ## Liens de paiement
 

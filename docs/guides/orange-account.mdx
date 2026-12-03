@@ -1,0 +1,75 @@
+---
+title: Connecter votre compte Orange Money
+description: "Vos clés Orange Money Web Paiement : l'argent de vos ventes arrive directement sur votre compte"
+---
+
+# Connecter votre compte Orange Money
+
+Pour encaisser des paiements réels, vous connectez **votre propre compte Orange Money marchand** à SahelPay. SahelPay ouvre chaque paiement avec vos clés : **l'argent arrive directement sur votre compte Orange Money**. SahelPay ne le détient jamais, ne le reverse pas et ne fait aucun retrait pour vous.
+
+<Note>
+  SAHEL PAY TECHNOLOGIES est un prestataire technique : les fonds ne transitent jamais par SahelPay. Les frais Orange Money restent entre vous et Orange, selon votre contrat.
+</Note>
+
+La sandbox (clés `sk_test_...`) n'a pas besoin de compte Orange : vous pouvez intégrer et tester avant de le connecter.
+
+## Ce qu'il vous faut
+
+| Élément | Où l'obtenir |
+|---------|--------------|
+| Contrat **« Orange Money Web Paiement »** | Auprès d'Orange Mali, pour votre compte marchand. Le contrat doit être **à votre nom** (celui du compte SahelPay) |
+| **Merchant Key** | Remise par Orange Mali avec le contrat |
+| **Client ID** et **Client Secret** | Sur le portail [Orange Developer](https://developer.orange.com) : créez une application et abonnez-la à l'API « Orange Money Webpay » (Mali) |
+
+<Warning>
+  Vous n'avez pas encore de contrat Orange Money Web Paiement ? Demandez-le à Orange Mali. Comptez plusieurs semaines de démarches. SahelPay peut vous aider à préparer le dossier, sans pouvoir garantir la décision d'Orange.
+</Warning>
+
+## Connecter le compte
+
+<Steps>
+  <Step title="Ouvrir l'écran">
+    Dans le tableau de bord : **Paramètres → Compte Orange Money** ([app.sahelpay.ml/dashboard/settings/orange](https://app.sahelpay.ml/dashboard/settings/orange)). Seul le propriétaire du compte peut le faire ; votre mot de passe est demandé.
+  </Step>
+  <Step title="Saisir les trois valeurs">
+    Collez le Client ID, le Client Secret et la Merchant Key. Vous pouvez aussi indiquer le nom affiché au client par Orange pendant le paiement (facultatif, 30 caractères au plus).
+  </Step>
+  <Step title="Test de connexion">
+    SahelPay teste aussitôt la connexion avec Orange. Si Orange refuse le Client ID ou le Client Secret, rien n'est enregistré : corrigez les valeurs et réessayez. La Merchant Key, elle, est confirmée lors de votre premier paiement réel.
+  </Step>
+  <Step title="Validation par SahelPay">
+    Après un test réussi, votre compte est **en attente de validation**. L'équipe SahelPay vérifie qu'il est bien à votre nom, puis le valide. Les paiements réels passent ensuite par ce compte.
+  </Step>
+</Steps>
+
+<Note>
+  Valider le compte Orange n'ouvre pas la production à lui seul : il faut aussi un KYC validé, une offre payée et l'accès production accordé par SahelPay. Voir [Passer en production](/guides/going-live).
+</Note>
+
+## Sécurité des clés
+
+- Vos clés sont **chiffrées** dès leur réception.
+- Elles ne sont **plus jamais affichées en entier**, même à vous. Gardez-en une copie dans votre propre coffre si besoin.
+- Elles ne figurent ni dans les réponses de l'API, ni dans les webhooks.
+
+## Remplacer vos clés
+
+Depuis le même écran, **Remplacer mes clés Orange** : les nouvelles clés suivent le même parcours (test de connexion, puis validation par SahelPay). **Votre compte actuel continue d'encaisser jusqu'à la validation des nouvelles clés.**
+
+Si vous désactivez votre compte Orange Money, vous ne pouvez plus encaisser de paiements réels tant qu'un nouveau compte n'est pas validé. Les paiements déjà en cours ne changent pas.
+
+## Ce qui change pour votre intégration
+
+Rien dans le code : mêmes endpoints, mêmes webhooks signés, même idempotence, même checkout hébergé. Quelques erreurs sont propres au compte Orange :
+
+| HTTP | Code | Cause | Que faire |
+|------|------|-------|-----------|
+| `403` | `ORANGE_ACCOUNT_REQUIRED` | Paiement réel sans compte Orange validé | Connectez votre compte et attendez sa validation |
+| `409` | `PAYMENT_RECREATE_REQUIRED` | Paiement créé avant la connexion de votre compte | Créez un nouveau paiement (nouvelle `X-Idempotency-Key`) |
+| `403` | `ORANGE_ACCOUNT_INACTIVE` | Votre compte Orange a été désactivé | Connectez un compte et attendez sa validation ; aucun paiement n'a été lancé |
+
+Liste complète : [Codes d'erreur](/resources/error-codes#compte-orange-money-et-production).
+
+## Remboursements
+
+L'argent étant sur votre compte Orange Money, **vous remboursez vos clients depuis votre compte Orange**. SahelPay ne détient pas ces fonds et ne peut pas les rembourser : `POST /v1/refunds` est refusé pour ces paiements (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED`).
