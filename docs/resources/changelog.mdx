@@ -5,6 +5,10 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 4 décembre 2026 — `@sahelpay/sdk` 1.4.0 sur npm
+
+- SDK JavaScript aligné sur l'encaissement direct : champs `settlement_mode`, `funds_held_by_sahelpay`, `commission_collection` (`NONE`), nouveaux codes d'erreur (`ORANGE_ACCOUNT_REQUIRED`, `PAYMENT_RECREATE_REQUIRED`, `PAID_SUBSCRIPTION_REQUIRED`…), retraits, reversements, remboursements et paiement sécurisé marqués dépréciés. Aucun changement d'appel HTTP : `npm install @sahelpay/sdk@^1.4.0`.
+
 ## 3 décembre 2026 — l'argent va directement sur votre compte Orange Money
 
 SahelPay devient un logiciel d'encaissement : abonnement mensuel, sans commission. Ce changement remplace le modèle « commission par transaction » du 17 octobre.

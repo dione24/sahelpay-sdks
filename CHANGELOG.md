@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 — 2026-12-04
+
+Modèle du 3 décembre 2026 : l'argent arrive directement sur le compte Orange Money du
+marchand (abonnement mensuel, aucune commission SahelPay). JavaScript : champs
+`settlement_mode`, `funds_held_by_sahelpay`, `commission_collection` (`NONE`), nouveaux
+`ErrorCodes` (`ORANGE_ACCOUNT_REQUIRED`, `PAYMENT_RECREATE_REQUIRED`,
+`PAID_SUBSCRIPTION_REQUIRED`…), `withdrawals` / `payouts` / `refunds` / `secureOrders`
+dépréciés. JavaScript, Python, PHP : table des fonctions avec `withdrawals` à `false` et
+`customer_portal` à `true`. Aucun changement d'appel HTTP. Publié sur npm (JavaScript) ;
+Python et PHP restent installés depuis le dépôt.
+
 ## 1.3.0 — 2026-10-30
 
 - Add canonical trial/access/grace/calendar fields and subscription.cancelled.

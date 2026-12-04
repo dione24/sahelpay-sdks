@@ -39,7 +39,7 @@ export {
   type ProviderCapabilities,
 } from './capabilities';
 
-export const SDK_VERSION = '1.3.0';
+export const SDK_VERSION = '1.4.0';
 
 async function generateIdempotencyKey(explicit?: string): Promise<string> {
   if (explicit) return explicit;
@@ -168,6 +168,15 @@ export interface Payment {
   };
   ledger_entries?: any[];
   provider_events?: any[];
+  /**
+   * `direct` : payé sur le compte Orange Money du marchand (modèle actuel).
+   * `platform` : ancien règlement via SahelPay (historique uniquement).
+   */
+  settlement_mode?: 'direct' | 'platform';
+  /** `false` en encaissement direct : SahelPay ne détient pas les fonds. */
+  funds_held_by_sahelpay?: boolean;
+  /** `NONE` en encaissement direct : aucune commission SahelPay. */
+  commission_collection?: 'NONE' | 'DEDUCTED' | 'RECEIVABLE';
   /**
    * Gateway utilisé pour ce paiement. Informatif, destiné au monitoring.
    * Exemple: 'ORANGE_DIRECT'
@@ -780,8 +789,8 @@ class PaymentLinksAPI {
 }
 
 /**
- * @deprecated Les payouts sont refusés par la plateforme (aucun transfert
- * automatique Orange Money). Utilisez `withdrawals.create` (retrait manuel).
+ * @deprecated SahelPay ne détient pas vos fonds : l'argent arrive directement
+ * sur votre compte Orange Money. Aucun reversement n'est possible.
  */
 class PayoutsAPI {
   constructor(private client: SahelPayClient) {}
@@ -908,6 +917,11 @@ export interface Balance {
   currency: string;
 }
 
+/**
+ * @deprecated Plus de solde chez SahelPay : l'argent de vos ventes arrive
+ * directement sur votre compte Orange Money, il n'y a rien à retirer.
+ * Conservé pour ne pas casser les intégrations existantes.
+ */
 class WithdrawalsAPI {
   constructor(private client: SahelPayClient) {}
 
@@ -1200,6 +1214,10 @@ class CustomersAPI {
 
 // ==================== REFUNDS API ====================
 
+/**
+ * @deprecated Remboursez vos clients depuis votre compte Orange Money
+ * (l'API refuse `DIRECT_SETTLEMENT_REFUND_UNSUPPORTED`).
+ */
 class RefundsAPI {
   constructor(private client: SahelPayClient) {}
 
@@ -1486,9 +1504,8 @@ export interface CreateSecureOrderParams {
 }
 
 /**
- * Paiement sécurisé : les fonds restent en séquestre jusqu'à la confirmation
- * de livraison par le code à 6 chiffres de l'acheteur. Fonction activée par
- * marchand : sans activation, l'API répond 404 SECURE_ORDERS_DISABLED.
+ * @deprecated Paiement sécurisé (séquestre) non disponible : SahelPay ne détient
+ * pas les fonds. L'API répond 403 `SECURE_ORDERS_UNAVAILABLE`.
  */
 class SecureOrdersAPI {
   constructor(private client: SahelPayClient) {}
@@ -1836,16 +1853,19 @@ export class SahelPay {
   
   public payments: PaymentsAPI;
   public paymentLinks: PaymentLinksAPI;
-  /** @deprecated Les payouts sont refusés par la plateforme. Utilisez `withdrawals`. */
+  /** @deprecated SahelPay ne détient pas vos fonds : aucun reversement. */
   public payouts: PayoutsAPI;
+  /** @deprecated Plus de solde chez SahelPay : rien à retirer. */
   public withdrawals: WithdrawalsAPI;
   public webhooks: WebhooksAPI;
+  /** @deprecated Remboursez depuis votre compte Orange Money. */
   public refunds: RefundsAPI;
   public plans: PlansAPI;
   public subscriptions: SubscriptionsAPI;
   public invoices: InvoicesAPI;
   public customers: CustomersAPI;
   public portal: PortalAPI;
+  /** @deprecated Paiement sécurisé non disponible (`SECURE_ORDERS_UNAVAILABLE`). */
   public secureOrders: SecureOrdersAPI;
 
   constructor(config: SahelPayConfig) {
