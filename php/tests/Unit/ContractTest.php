@@ -176,7 +176,7 @@ class ContractTest extends TestCase
         $this->assertEquals(['ORANGE_MONEY'], Capabilities::PAYMENT_METHODS);
         $this->assertTrue(Capabilities::has('ORANGE_MONEY', 'payments'));
         $this->assertFalse(Capabilities::has('ORANGE_MONEY', 'payouts'));
-        $this->assertTrue(Capabilities::has('ORANGE_MONEY', 'withdrawals'));
+        $this->assertFalse(Capabilities::has('ORANGE_MONEY', 'withdrawals'));
         $this->assertNull(Capabilities::get('WAVE'));
     }
 

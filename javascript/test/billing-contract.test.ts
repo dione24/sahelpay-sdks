@@ -129,7 +129,7 @@ describe('current OpenAPI vs SDK contracts',()=>{
 
 it('keeps all SDK release and user-agent versions consistent',async()=>{
  const {SDK_VERSION}=await import('../dist/index.mjs');
- expect(SDK_VERSION).toBe('1.3.0');
+ expect(SDK_VERSION).toBe('1.4.0');
  expect(JSON.parse(readFileSync('package.json','utf8')).version).toBe(SDK_VERSION);
  for(const path of ['src/merchant.ts','../python/sahelpay/__init__.py','../python/sahelpay/client.py','../python/setup.py','../php/src/Config.php']) expect(readFileSync(path,'utf8')).toContain(SDK_VERSION);
 });

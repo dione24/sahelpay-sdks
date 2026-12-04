@@ -1,9 +1,9 @@
 """
 SahelPay SDK – Capability Matrix
 
-Orange Money (Mali) est le seul rail de paiement intégré.
-Les payouts automatiques sont refusés par la plateforme : utilisez
-`withdrawals.create` pour un retrait manuel vers Orange Money.
+Orange Money (Mali) est le seul moyen de paiement intégré. L'argent arrive
+directement sur le compte Orange Money du marchand : SahelPay ne détient pas
+de solde, donc ni retrait ni reversement.
 """
 
 from typing import Dict, List, Optional, Literal
@@ -55,10 +55,10 @@ CAPABILITIES: Dict[PaymentMethod, ProviderCapabilities] = {
         payment_links=True,
         qr_code=False,
         payouts=False,
-        withdrawals=True,
+        withdrawals=False,
         opr=False,
         splits=False,
-        customer_portal=False,
+        customer_portal=True,
     ),
 }
 
@@ -67,11 +67,11 @@ CAPABILITY_DESCRIPTIONS: Dict[PaymentMethod, Dict[Capability, str]] = {
         "payments": "Paiement via Orange Money (Mali)",
         "payment_links": "Liens de paiement SahelPay",
         "qr_code": "Non disponible",
-        "payouts": "Indisponible — utilisez withdrawals.create (retrait manuel)",
-        "withdrawals": "Retrait manuel vers Orange Money (50 000 à 5 000 000 FCFA)",
+        "payouts": "Non disponible : SahelPay ne détient pas vos fonds",
+        "withdrawals": "Non disponible : l'argent arrive directement sur votre compte Orange Money",
         "opr": "Non disponible",
         "splits": "Non disponible",
-        "customer_portal": "Portail client SahelPay (indépendant du rail)",
+        "customer_portal": "Portail client SahelPay (factures, paiements, reçus)",
     },
 }
 

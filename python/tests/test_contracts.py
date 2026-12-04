@@ -132,7 +132,7 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(list(CAPABILITIES.keys()), ["ORANGE_MONEY"])
         self.assertTrue(has_capability("ORANGE_MONEY", "payments"))
         self.assertFalse(has_capability("ORANGE_MONEY", "payouts"))
-        self.assertTrue(has_capability("ORANGE_MONEY", "withdrawals"))
+        self.assertFalse(has_capability("ORANGE_MONEY", "withdrawals"))
 
     def test_construct_event_converts_only_payment_events(self):
         payment_payload = json.dumps({

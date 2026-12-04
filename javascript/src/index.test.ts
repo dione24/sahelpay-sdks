@@ -169,11 +169,12 @@ describe('billing, withdrawals and refunds wire contracts', () => {
 });
 
 describe('capabilities', () => {
-  it('exposes Orange Money only and disables payouts', async () => {
+  it('exposes Orange Money only, no payouts and no withdrawals (funds go to the merchant)', async () => {
     const { CAPABILITIES, hasCapability } = await import('./capabilities');
     expect(Object.keys(CAPABILITIES)).toEqual(['ORANGE_MONEY']);
     expect(hasCapability('ORANGE_MONEY', 'payments')).toBe(true);
     expect(hasCapability('ORANGE_MONEY', 'payouts')).toBe(false);
-    expect(hasCapability('ORANGE_MONEY', 'withdrawals')).toBe(true);
+    expect(hasCapability('ORANGE_MONEY', 'withdrawals')).toBe(false);
+    expect(hasCapability('ORANGE_MONEY', 'customer_portal')).toBe(true);
   });
 });
