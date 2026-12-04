@@ -26,7 +26,8 @@
 
 import { SahelPayError } from './errors';
 
-export { SahelPayError } from './errors';
+export { SahelPayError, ErrorCodes } from './errors';
+export type { ErrorCode } from './errors';
 export {
   CAPABILITIES,
   CAPABILITY_DESCRIPTIONS,

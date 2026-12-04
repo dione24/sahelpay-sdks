@@ -1,5 +1,10 @@
 # Changelog
 
+## À venir (1.4.1)
+
+- Export public de `ErrorCodes` et du type `ErrorCode` (en 1.4.0 les nouveaux codes sont
+  dans les sources mais pas exportés : comparez `error.code` à la chaîne, comme dans le README).
+
 ## 1.4.0 — 2026-12-04
 
 Modèle du 3 décembre 2026 : l'argent arrive directement sur le compte Orange Money
