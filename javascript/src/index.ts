@@ -40,7 +40,7 @@ export {
   type ProviderCapabilities,
 } from './capabilities';
 
-export const SDK_VERSION = '1.4.0';
+export const SDK_VERSION = '1.4.1';
 
 async function generateIdempotencyKey(explicit?: string): Promise<string> {
   if (explicit) return explicit;

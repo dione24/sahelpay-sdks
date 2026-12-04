@@ -5,6 +5,11 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 4 décembre 2026 — `@sahelpay/sdk` 1.4.1 sur npm
+
+- Le paquet JavaScript exporte `ErrorCodes` et le type TypeScript `ErrorCode`.
+- Le point d’entrée `@sahelpay/sdk/merchant` se charge en ESM sous Node.js.
+
 ## 4 décembre 2026 — `@sahelpay/sdk` 1.4.0 sur npm
 
 - SDK JavaScript aligné sur l'encaissement direct : champs `settlement_mode`, `funds_held_by_sahelpay`, `commission_collection` (`NONE`), nouveaux codes d'erreur (`ORANGE_ACCOUNT_REQUIRED`, `PAYMENT_RECREATE_REQUIRED`, `PAID_SUBSCRIPTION_REQUIRED`…), retraits, reversements, remboursements et paiement sécurisé marqués dépréciés. Aucun changement d'appel HTTP : `npm install @sahelpay/sdk@^1.4.0`.

@@ -33,10 +33,7 @@
  * ```
  */
 
-// Note: Ce SDK nécessite Node.js avec @types/node
-// Pour le browser, utilisez la version browser du SDK
-declare const require: (module: string) => typeof import('crypto');
-const crypto = require('crypto');
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // ============================================================================
 // TYPES
@@ -343,12 +340,11 @@ export class SahelPayMerchant {
 
       // Calculer la signature attendue
       const payload = `${timestamp}.${rawBody}`;
-      const expected = crypto
-        .createHmac('sha256', this.webhookSecret)
+      const expected = createHmac('sha256', this.webhookSecret)
         .update(payload)
         .digest('hex');
 
-      if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
+      if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
         return { valid: false, error: 'Invalid signature' };
       }
 
@@ -375,7 +371,7 @@ export class SahelPayMerchant {
     const headers: Record<string, string> = {
       'Authorization': `Bearer ${this.secretKey}`,
       'Content-Type': 'application/json',
-      'User-Agent': 'SahelPay-Merchant-SDK/1.4.0',
+      'User-Agent': 'SahelPay-Merchant-SDK/1.4.1',
       ...extraHeaders,
     };
 

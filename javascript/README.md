@@ -243,7 +243,7 @@ import SahelPay, {
 
 MIT
 
-Version actuelle sur npm : 1.4.0 (4 décembre 2026) : `npm install @sahelpay/sdk@^1.4.0`.
+Version actuelle sur npm (4 décembre 2026) : `npm install @sahelpay/sdk@^1.4.1`.
 
 ### Cycle Billing après backend #214
 

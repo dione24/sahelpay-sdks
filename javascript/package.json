@@ -1,6 +1,6 @@
 {
     "name": "@sahelpay/sdk",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "description": "SDK officiel SahelPay pour JavaScript/TypeScript - Encaissez par Orange Money (Mali) sur votre propre compte, sans commission",
     "main": "dist/index.js",
     "module": "dist/index.mjs",

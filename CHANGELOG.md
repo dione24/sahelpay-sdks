@@ -1,5 +1,10 @@
 # Changelog
 
+## JavaScript 1.4.1 — 2026-12-04
+
+Le paquet `@sahelpay/sdk` exporte `ErrorCodes` et le type `ErrorCode`.
+Le point d’entrée `@sahelpay/sdk/merchant` se charge en ESM sous Node.js.
+
 ## 1.4.0 — 2026-12-04
 
 Modèle du 3 décembre 2026 : l'argent arrive directement sur le compte Orange Money du

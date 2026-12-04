@@ -1,9 +1,9 @@
 # Changelog
 
-## À venir (1.4.1)
+## 1.4.1 — 2026-12-04
 
-- Export public de `ErrorCodes` et du type `ErrorCode` (en 1.4.0 les nouveaux codes sont
-  dans les sources mais pas exportés : comparez `error.code` à la chaîne, comme dans le README).
+- `@sahelpay/sdk` exporte la liste `ErrorCodes` et le type TypeScript `ErrorCode`.
+- Le point d’entrée `@sahelpay/sdk/merchant` se charge en ESM sous Node.js.
 
 ## 1.4.0 — 2026-12-04
 

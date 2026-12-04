@@ -1,6 +1,26 @@
 import { createHmac } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SahelPay from '../dist/index.mjs';
+
+it('exports the error codes from the public ESM and CommonJS entry points', async () => {
+  const { ErrorCodes } = await import('@sahelpay/sdk');
+  const commonJs = createRequire(import.meta.url)('@sahelpay/sdk');
+
+  expect(ErrorCodes.ORANGE_ACCOUNT_REQUIRED).toBe('ORANGE_ACCOUNT_REQUIRED');
+  expect(commonJs.ErrorCodes).toEqual(ErrorCodes);
+});
+
+it('verifies a signed webhook through the public Merchant ESM entry point', async () => {
+  const { SahelPayMerchant } = await import('@sahelpay/sdk/merchant');
+  const webhookSecret = 'whsec_test';
+  const merchant = new SahelPayMerchant({ secretKey: 'sk_test_qa', webhookSecret });
+  const body = '{"event":"payment.success"}';
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = createHmac('sha256', webhookSecret).update(`${timestamp}.${body}`).digest('hex');
+
+  expect(merchant.verifyWebhook(body, `t=${timestamp},v1=${signature}`)).toMatchObject({ valid: true });
+});
 
 /** Contrats hors réseau ajoutés en 1.1.0 : chaque appel vise une route réelle de l'API. */
 afterEach(() => vi.unstubAllGlobals());
