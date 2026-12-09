@@ -156,10 +156,10 @@ composer require sahelpay/sahelpay-php:"*"
 ### Python
 
 ```bash
-git clone https://github.com/dione24/sahelpay-sdks.git
-cd sahelpay-sdks/python
-pip install -e .
+pip install "git+https://github.com/dione24/sahelpay-sdks.git#subdirectory=python"
 ```
+
+Pour figer une version, ajoutez un tag du dépôt : `git+https://github.com/dione24/sahelpay-sdks.git@v1.4.1#subdirectory=python`.
 
 ## Quickstarts
 
