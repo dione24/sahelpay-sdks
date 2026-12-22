@@ -5,6 +5,12 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 22 décembre 2026 — documentation limitée aux routes disponibles
+
+- Les pages des routes absentes de l'API ont été retirées : liens de paiement, portail client, liste, détail, réconciliation et expiration des paiements, historique des webhooks, factures et clients, annulation d'abonnement, relances, remboursements. Ces routes répondent `404`.
+- Les liens de paiement, la liste des paiements et l'historique des webhooks sont dans le tableau de bord. La liste des routes disponibles : [Référence API](/api-reference/overview#endpoints-disponibles).
+- Paiement réel sans compte Orange Money validé : `409 OPERATOR_ACCOUNT_UNAVAILABLE`.
+
 ## 22 décembre 2026 — guide de test à jour
 
 - `hosted_checkout: true` est obligatoire sur `POST /v1/payments` (`false` ou absent : `400`). Les SDKs l'envoient déjà par défaut.
@@ -29,7 +35,7 @@ SahelPay devient un logiciel d'encaissement : abonnement mensuel, sans commissio
 - **Mise en production** : KYC validé, compte Orange Money validé, offre payée, puis accès production accordé par SahelPay. Voir [Passer en production](/guides/going-live).
 - **Nouvelles erreurs** : `403 ORANGE_ACCOUNT_REQUIRED`, `403 ORANGE_ACCOUNT_INACTIVE`, `409 PAYMENT_RECREATE_REQUIRED`, `403 PAID_SUBSCRIPTION_REQUIRED` (offre non payée). Voir [Codes d'erreur](/resources/error-codes#compte-orange-money-et-production).
 - **Remboursements** : faits par le marchand depuis son compte Orange Money ; l'API refuse (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED`).
-- **Retirés pour les marchands** : solde chez SahelPay, retraits, reversements, [paiement sécurisé](/api-reference/secure-orders) (`SECURE_ORDERS_UNAVAILABLE`), paiements fractionnés, [programme Partenaires SPAY](/guides/partners) (`PARTNER_PROGRAMME_CLOSED`), commission SahelPay. Les helpers SDK correspondants (`withdrawals`, `payouts`, `refunds`, `secureOrders`, `items`) restent présents mais sont dépréciés.
+- **Retirés pour les marchands** : solde chez SahelPay, retraits, reversements, paiement sécurisé (`SECURE_ORDERS_UNAVAILABLE`), paiements fractionnés, programme Partenaires SPAY (`PARTNER_PROGRAMME_CLOSED`), commission SahelPay. Les helpers SDK correspondants (`withdrawals`, `payouts`, `refunds`, `secureOrders`, `items`) restent présents mais sont dépréciés.
 - Inchangés : webhooks signés, idempotence, checkout hébergé, liens de paiement, abonnements clients, portail client.
 
 ## 3 décembre 2026 — `@sahelpay/sdk` 1.3.0 sur npm
@@ -109,4 +115,4 @@ par source ; publication de registre conditionnée aux accès disponibles.
 
 ### Nouveautés
 
-- [Programme Partenaires SPAY](/guides/partners) : SahelPay vendeur de référence, catalogue de produits à prix validé, `items[]` sur `POST /v1/payments`, redevance mensuelle.
+- Programme Partenaires SPAY : SahelPay vendeur de référence, catalogue de produits à prix validé, `items[]` sur `POST /v1/payments`, redevance mensuelle.

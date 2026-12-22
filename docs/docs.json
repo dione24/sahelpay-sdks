@@ -51,8 +51,7 @@
                             "guides/smart-routing",
                             "guides/webhooks",
                             "guides/testing",
-                            "guides/subscriptions",
-                            "guides/customer-portal"
+                            "guides/subscriptions"
                         ]
                     },
                     {
@@ -80,18 +79,7 @@
                         "pages": [
                             "api-reference/payments/create",
                             "api-reference/payments/get",
-                            "api-reference/payments/list",
-                            "api-reference/payments/search",
-                            "api-reference/payments/details",
-                            "api-reference/payments/reconcile"
-                        ]
-                    },
-                    {
-                        "group": "Liens de paiement",
-                        "pages": [
-                            "api-reference/payment-links/create",
-                            "api-reference/payment-links/get",
-                            "api-reference/payment-links/update"
+                            "api-reference/payments/search"
                         ]
                     },
                     {
@@ -105,24 +93,14 @@
                         "group": "Abonnements",
                         "pages": [
                             "api-reference/subscriptions/create",
-                            "api-reference/subscriptions/list",
-                            "api-reference/subscriptions/get",
-                            "api-reference/subscriptions/reminder-preview",
-                            "api-reference/subscriptions/cancel"
-                        ]
-                    },
-                    {
-                        "group": "Portail client",
-                        "pages": [
-                            "api-reference/portal/create-session"
+                            "api-reference/subscriptions/get"
                         ]
                     },
                     {
                         "group": "Webhooks",
                         "pages": [
                             "api-reference/webhooks/events",
-                            "api-reference/webhooks/verify",
-                            "api-reference/webhooks/deliveries"
+                            "api-reference/webhooks/verify"
                         ]
                     }
                 ]
@@ -147,5 +125,55 @@
         "twitter": "https://twitter.com/sahelpay",
         "github": "https://github.com/dione24/sahelpay-sdks",
         "linkedin": "https://linkedin.com/company/sahelpay"
-    }
+    },
+    "redirects": [
+        {
+            "source": "/api-reference/payments/list",
+            "destination": "/api-reference/overview"
+        },
+        {
+            "source": "/api-reference/payments/details",
+            "destination": "/api-reference/payments/get"
+        },
+        {
+            "source": "/api-reference/payments/reconcile",
+            "destination": "/api-reference/payments/get"
+        },
+        {
+            "source": "/api-reference/payment-links/:slug*",
+            "destination": "/api-reference/overview"
+        },
+        {
+            "source": "/api-reference/portal/:slug*",
+            "destination": "/api-reference/overview"
+        },
+        {
+            "source": "/api-reference/secure-orders",
+            "destination": "/api-reference/overview"
+        },
+        {
+            "source": "/api-reference/subscriptions/list",
+            "destination": "/guides/subscriptions"
+        },
+        {
+            "source": "/api-reference/subscriptions/cancel",
+            "destination": "/guides/subscriptions"
+        },
+        {
+            "source": "/api-reference/subscriptions/reminder-preview",
+            "destination": "/guides/subscriptions"
+        },
+        {
+            "source": "/api-reference/webhooks/deliveries",
+            "destination": "/guides/webhooks"
+        },
+        {
+            "source": "/guides/customer-portal",
+            "destination": "/guides/subscriptions"
+        },
+        {
+            "source": "/guides/partners",
+            "destination": "/introduction"
+        }
+    ]
 }

@@ -18,10 +18,10 @@ La sandbox est gratuite, sans limite de durée et sans engagement. Pour encaisse
     Dans le tableau de bord (**Mise en service**) : pièce d'identité et selfie ; pour une entreprise, RCCM, NIF et statuts. SahelPay valide le dossier.
   </Step>
   <Step title="2. Compte Orange Money connecté et validé">
-    **Paramètres → Compte Orange Money** : Client ID, Client Secret et Merchant Key de votre contrat « Orange Money Web Paiement ». SahelPay teste la connexion, puis l'équipe valide le compte. Voir [Connecter votre compte Orange Money](/guides/orange-account).
+    **Compte Orange** : Client ID, Client Secret et Merchant Key de votre contrat « Orange Money Web Paiement ». SahelPay teste la connexion, puis l'équipe valide le compte. Voir [Connecter votre compte Orange Money](/guides/orange-account).
   </Step>
   <Step title="3. Offre payée">
-    Choisissez et payez votre offre dans le tableau de bord (**Frais et tarifs**). L'abonnement se paie chaque mois par Orange Money, sans engagement.
+    Choisissez et payez votre offre dans le tableau de bord (**Offre et factures**). L'abonnement se paie chaque mois par Orange Money, sans engagement.
   </Step>
   <Step title="4. Accès production accordé par SahelPay">
     SahelPay ouvre l'accès production de votre compte. Vos clés `sk_live_...` sont alors acceptées et vos paiements réels arrivent sur votre compte Orange Money.
@@ -52,11 +52,8 @@ Une clé `sk_live_...` n'est jamais simulée : un vrai client ne doit jamais cro
 | HTTP | Code | Condition manquante | Que faire |
 |------|------|---------------------|-----------|
 | `401` | `PRODUCTION_KEY_DISABLED` | Accès production non ouvert | Terminez la checklist ; SahelPay ouvre ensuite l'accès |
-| `403` | `PAID_SUBSCRIPTION_REQUIRED` | Offre non payée ou expirée | Payez votre offre dans **Frais et tarifs** |
-| `403` | `ORANGE_ACCOUNT_REQUIRED` | Pas de compte Orange Money validé | [Connectez votre compte](/guides/orange-account) et attendez sa validation |
-| `403` | `ORANGE_ACCOUNT_INACTIVE` | Compte Orange Money désactivé | Connectez un compte et attendez sa validation |
-| `409` | `PAYMENT_RECREATE_REQUIRED` | Paiement créé avant la connexion du compte | Créez un nouveau paiement |
-| `403` | `MERCHANT_PAYMENT_DISABLED` | Compte non autorisé à créer ce paiement | Contactez [support@sahelpay.africa](mailto:support@sahelpay.africa) |
+| `403` | `PAID_SUBSCRIPTION_REQUIRED` | Offre non payée ou expirée | Payez votre offre dans **Offre et factures** |
+| `409` | `OPERATOR_ACCOUNT_UNAVAILABLE` | Pas de compte Orange Money validé | [Connectez votre compte](/guides/orange-account) et attendez sa validation |
 
 ## Checklist technique
 - [ ] Intégration validée de bout en bout en sandbox

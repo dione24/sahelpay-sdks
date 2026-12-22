@@ -33,6 +33,7 @@ description: "Codes d'erreur renvoyés par l'API SahelPay"
 | `INVALID_AUTH_FORMAT` | 401 | Header mal formé (attendu : `Bearer sk_...`) |
 | `INVALID_KEY_TYPE` | 401 | Clé autre qu'une clé secrète `sk_...` |
 | `INVALID_API_KEY` | 401 | Clé inconnue ou révoquée |
+| `API_KEY_EXPIRED` | 401 | Ancienne clé, remplacée et arrivée à expiration |
 | `MERCHANT_INACTIVE` | 401 | Compte marchand désactivé |
 | `PRODUCTION_KEY_DISABLED` | 401 | Clé live alors que la production n'est pas ouverte pour ce compte |
 
@@ -43,8 +44,8 @@ description: "Codes d'erreur renvoyés par l'API SahelPay"
 | `IDEMPOTENCY_KEY_REQUIRED` | 400 | Header `X-Idempotency-Key` absent |
 | `INVALID_IDEMPOTENCY_KEY` | 400 | Clé d'idempotence de plus de 128 caractères |
 | `BAD_REQUEST` | 400 | Champ invalide (montant hors 100–5 000 000, téléphone non international, `provider` autre que `ORANGE_MONEY`, métadonnées de test en production, moyen de paiement en maintenance…) |
-| `MERCHANT_PAYMENT_DISABLED` | 403 | Le compte n'est pas autorisé à créer ce paiement |
-| — | 409 | Même `X-Idempotency-Key` réutilisée pour une demande différente |
+| `IDEMPOTENCY_KEY_CONFLICT` | 409 | Même `X-Idempotency-Key` pour une demande différente |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | Clé d'idempotence déjà utilisée par une autre application du compte |
 | `RATE_LIMIT_EXCEEDED` | 429 | Plus de 10 créations par minute |
 
 ## Compte Orange Money et production
@@ -53,34 +54,12 @@ Ces erreurs ne concernent que les paiements réels (clé `sk_live_...`). Voir [P
 
 | Code | HTTP | Cause | Que faire |
 |------|------|-------|-----------|
-| `PAID_SUBSCRIPTION_REQUIRED` | 403 | Offre SahelPay non payée ou expirée | Payez votre offre dans le tableau de bord (**Frais et tarifs**). La sandbox reste gratuite |
-| `ORANGE_ACCOUNT_REQUIRED` | 403 | Paiement réel sans compte Orange Money validé | Connectez votre compte (**Paramètres → Compte Orange Money**) et attendez sa validation par SahelPay |
-| `ORANGE_ACCOUNT_INACTIVE` | 403 | Le compte Orange Money du marchand a été désactivé. Aucun paiement n'a été lancé | Connectez un compte et attendez sa validation, puis créez un nouveau paiement |
-| `PAYMENT_RECREATE_REQUIRED` | 409 | Paiement créé avant la connexion de votre compte Orange Money | Créez un nouveau paiement (nouvelle `X-Idempotency-Key`) et redirigez le client vers le nouveau lien |
-
-`ORANGE_ACCOUNT_INACTIVE` et `PAYMENT_RECREATE_REQUIRED` peuvent aussi apparaître au lancement du paiement (ouverture du checkout hébergé par le client), pas seulement à la création.
+| `PAID_SUBSCRIPTION_REQUIRED` | 403 | Offre SahelPay non payée ou expirée | Payez votre offre dans le tableau de bord (**Offre et factures**). La sandbox reste gratuite |
+| `OPERATOR_ACCOUNT_UNAVAILABLE` | 409 | Paiement réel sans compte Orange Money validé | Connectez votre compte (**Compte Orange**) et attendez sa validation par SahelPay |
 
 ## Remboursements
 
-L'argent de vos ventes est sur votre compte Orange Money : remboursez vos clients depuis ce compte.
-
-| Code | HTTP | Cause | Que faire |
-|------|------|-------|-----------|
-| `DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` | 400 | Paiement encaissé directement sur votre compte Orange Money : SahelPay ne détient pas ces fonds | Remboursez le client depuis votre compte Orange Money |
-| `REFUNDS_UNAVAILABLE` | 503 | Remboursements en ligne fermés | Remboursez le client depuis votre compte Orange Money |
-
-## Fonctions retirées
-
-| Code | HTTP | Cause |
-|------|------|-------|
-| `PARTNER_PROGRAMME_CLOSED` | 403 | Paiement ou lien live du [programme Partenaires SPAY](/guides/partners), fermé |
-| `SECURE_ORDERS_UNAVAILABLE` | 403 | [Paiement sécurisé](/api-reference/secure-orders) (séquestre), non disponible |
-
-## Liens de paiement
-
-| Code | HTTP | Description |
-|------|------|-------------|
-| `PAYMENT_LINK_NOT_FOUND` | 404 | Lien introuvable (slug invalide ou inconnu) |
+L'argent de vos ventes est sur votre compte Orange Money : remboursez vos clients depuis ce compte. L'API ne propose pas de remboursement.
 
 ## Système
 
@@ -92,7 +71,7 @@ L'argent de vos ventes est sur votre compte Orange Money : remboursez vos client
 
 <Note>
   Certaines routes renvoient encore `200` avec `{ "success": false, "message": "..." }` quand une ressource
-  est introuvable (`GET /v1/payments/{id}/status`, `/details`, `/search`). Testez toujours `success`.
+  est introuvable (`GET /v1/payments/{id}/status` et `/search`). Testez toujours `success`.
 </Note>
 
 ## Billing — SDK 1.3.0
@@ -100,17 +79,15 @@ L'argent de vos ventes est sur votre compte Orange Money : remboursez vos client
 | HTTP | Code courant | Cause / action |
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` / `VALIDATION_ERROR` | Identité manquante, plan inactif, date d'essai invalide ou import hors période courante |
-| 404 | `NOT_FOUND` | Plan, abonnement ou facture absent/hors application ou mode |
+| 404 | `NOT_FOUND` | Plan ou abonnement absent/hors application ou mode |
 | 409 | `CONFLICT` | Référence externe réutilisée avec d'autres paramètres |
 
-Le SDK conserve le code renvoyé par l'API. Les six créations Billing supportent
+Le SDK conserve le code renvoyé par l'API. Les créations Billing supportent
 le rejeu persistant avec `X-Idempotency-Key`. Sans ce header, seules les références
 naturelles de checkout/import dédupliquent ces créations.
 
 - `400 INVALID_IDEMPOTENCY_KEY` : clé vide ou longueur hors 1–128.
 - `409 IDEMPOTENCY_KEY_REUSED` : même clé/portée/route avec un autre corps JSON.
 - `400 BAD_REQUEST` : curseur invalide ou incompatible avec la portée/les filtres.
-- `409 INVOICE_PAYMENT_SETTLEMENT_PENDING` : paiement réussi en cours d'imputation ;
-  relire l'état et ne pas demander au client de payer encore.
 
 Voir le [contrat Billing](/guides/subscriptions).

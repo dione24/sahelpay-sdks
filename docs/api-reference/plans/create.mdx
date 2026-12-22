@@ -50,7 +50,4 @@ curl -X POST https://api.sahelpay.ml/v1/billing/plans \
 }
 ```
 
-## Modifier ou supprimer
-
-- `PATCH /v1/billing/plans/{id}` : `name`, `description`, `amount`, `is_active`.
-- `DELETE /v1/billing/plans/{id}` : supprime le plan, ou le désactive s'il a déjà des abonnements (`data.deleted: false`).
+Un plan ne se modifie pas et ne se supprime pas par l'API : créez-en un nouveau.

@@ -31,21 +31,12 @@ SahelPay fournit des SDKs pour JavaScript/TypeScript, PHP et Python.
 | Créer un paiement | `payments.create()` | `payments->initiate()` | `payments.create()` | ✅ |
 | Statut | `payments.retrieve()` / `checkStatus()` | `payments->verify()` | `payments.retrieve()` / `check_status()` | ✅ |
 | Rechercher par référence | `payments.search()` | `payments->search()` | `payments.search()` | ✅ |
-| Détails | `payments.details()` | `payments->details()` | `payments.details()` | ✅ |
-| Réconcilier | `payments.reconcile()` | `payments->reconcile()` | `payments.reconcile()` | ✅ |
 | Polling | `payments.poll()` | — | `payments.poll()` | ✅ |
-| Historique | `payments.list()` | `payments->all()` | `payments.list()` | ⚠️ ancien flux uniquement ([détails](/api-reference/payments/list)) |
-| Expirer | `payments.expire()` | `payments->expire()` | `payments.expire()` | ✅ |
-| Liens de paiement | `paymentLinks.*` (dont `update`, `delete`, `retrieveById`) | `paymentLinks->*` | `payment_links.*` | ✅ |
 | Webhooks : vérification | `webhooks.constructEvent()` | `webhooks->constructEvent()` | `webhooks.construct_event()` | ✅ `t=...,v1=...` uniquement |
 | Webhooks : livraisons, relances | `webhooks.listLogs()` / `retry()` | `webhooks->logs()` / `retry()` | `webhooks.list_logs()` / `retry()` | ✅ |
-| Paiement sécurisé | `secureOrders.*` | `secureOrders->*` | `secure_orders.*` | ❌ [non disponible](/api-reference/secure-orders), déprécié |
-| Customer Portal | `portal.createSession()` | `portal->createSession()` | `portal.create_session()` | ✅ |
-| Plans, abonnements, clients | `plans.*`, `subscriptions.*`, `customers.list()` | idem | idem | ✅ `/v1/billing/*` ([guide](/guides/subscriptions)) |
+| Plans et abonnements | `plans.create()`, `subscriptions.createWithPayment()`… | idem | idem | ✅ ([guide](/guides/subscriptions)) |
 
-### Fonctions dépréciées
-
-L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guides/orange-account) : SahelPay ne détient pas de solde pour vous. Les helpers suivants restent dans les SDKs pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés : retraits (`withdrawals`), reversements (`payouts`), remboursements (`refunds`, à faire depuis votre compte Orange Money), paiement sécurisé (`secureOrders` / `secure_orders`) et paramètres du programme Partenaires SPAY (`items` sur les paiements, `product_id` sur les liens). Détail dans la page de chaque SDK.
+Les SDKs contiennent d'autres fonctions que l'API ne propose pas (`404`) : la liste est dans la page de chaque SDK.
 
 ## Options de paiement communes
 
@@ -55,14 +46,6 @@ L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guide
 | `hosted_checkout` | `true` par défaut dans les SDKs : `redirect_url` pointe vers le checkout SahelPay |
 | `mock` | `metadata.sahelpay_mock = true` : simulateur SahelPay (déjà le défaut avec une clé de test) |
 | `sandbox` | `metadata.sandbox = true` : page de test d'Orange, clé de test uniquement |
-
-## Capabilities
-
-Les helpers `hasCapability()` / `getCapabilities()` / `getMethodsWithCapability()` (JS) et `has_capability()` (Python) sont des tables statiques embarquées dans le SDK. Elles listent encore des moyens et des capacités non proposés : **ne vous y fiez pas**. Seul `ORANGE_MONEY` est disponible. Pour la disponibilité réelle, appelez `GET /v1/providers/enabled`.
-
-## Gateway Stream
-
-`GatewayEventSource` / `useGatewayStream()` (JS) et `gateway_stream` (Python) écoutent `/admin/gateways/stream`, un flux réservé à l'administration SahelPay. Ils ne sont pas utilisables avec une clé marchande.
 
 ## Code source
 

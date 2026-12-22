@@ -19,22 +19,18 @@ Les webhooks vous notifient en temps réel des changements de statut. Configurez
 |-----------|-------------|
 | `payment.success` | Paiement confirmé |
 | `payment.failed` | Paiement échoué |
-| `payment.pending` | Paiement en attente de confirmation opérateur |
-| `payment.expired` | Paiement expiré, quelle qu'en soit la cause : délai écoulé, expiration manuelle (`POST /v1/payments/{id}/expire`) ou réconciliation |
-| `payment.updated` | Autre changement de statut |
+| `payment.expired` | Paiement expiré (délai écoulé) |
 | `webhook.test` | Test de connectivité, envoyé depuis le tableau de bord (**Envoyer un test**) |
 
 <Note>
-  `payment.cancelled` figure au catalogue mais un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired`.
+  Un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired` ou `payment.failed`.
 </Note>
 
 ### Autres
 
 | Événement | Description |
 |-----------|-------------|
-| `invoice.created`, `subscription.payment_due`, `invoice.paid`, `subscription.renewed`, `subscription.cancelled` | [Abonnements clients](/guides/subscriptions) |
-
-`refund.pending` et `secure_order.*` figurent encore au catalogue mais ne concernent plus les marchands : les remboursements se font depuis votre compte Orange Money et le paiement sécurisé n'est plus proposé.
+| `invoice.created`, `subscription.payment_due`, `invoice.paid`, `subscription.renewed` | [Abonnements clients](/guides/subscriptions) |
 
 
 ## Format du payload (paiement)
@@ -178,7 +174,7 @@ En cas d'échec (réponse non 2xx ou timeout), SahelPay retente avec un backoff 
 | 4 | 4 minutes |
 | 5 | 8 minutes |
 
-Après 5 tentatives, le webhook est marqué comme `FAILED`. Vous pouvez consulter les livraisons et relancer depuis le dashboard ou via l'API ([Livraisons](/api-reference/webhooks/deliveries)).
+Après 5 tentatives, le webhook est marqué comme `FAILED`. Consultez les livraisons et relancez-les depuis le tableau de bord (**Applications** → votre application → **Webhooks**).
 
 Un même événement peut arriver plus d'une fois (relance, rejeu) : son `id` est stable, dédupliquez dessus.
 

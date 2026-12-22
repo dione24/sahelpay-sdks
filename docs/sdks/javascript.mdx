@@ -73,35 +73,7 @@ const result = await sahelpay.payments.checkStatus(payment.id);
 console.log(result.status); // 'INITIATED' | 'PENDING' | 'SUCCESS' | 'FAILED' | 'EXPIRED'
 
 const byOrder = await sahelpay.payments.search('order-123'); // null si introuvable
-
-await sahelpay.payments.expire(payment.id); // paiement non terminal dont expires_at est dépassé
 ```
-
-## Liens de paiement
-
-```typescript
-const link = await sahelpay.paymentLinks.create({
-  name: 'Abonnement Premium',
-  fixed_amount: 10000, // prix imposé : le SDK envoie amount_mode FIXED
-  success_redirect_url: 'https://votre-site.com/merci',
-});
-console.log(link.url); // https://pay.sahelpay.africa/<slug>
-
-await sahelpay.paymentLinks.update(link.id, { name: 'Premium (octobre)' });
-await sahelpay.paymentLinks.deactivate(link.id);
-await sahelpay.paymentLinks.delete(link.id); // archivage définitif
-```
-
-Sans montant, le lien est à montant libre (`OPEN`, bornes `min_amount` / `max_amount`).
-
-## Livraisons webhook
-
-```typescript
-const { logs } = await sahelpay.webhooks.listLogs({ status: 'FAILED', limit: 20 });
-for (const log of logs) await sahelpay.webhooks.retry(log.id);
-```
-
-Voir [Livraisons et relances](/api-reference/webhooks/deliveries).
 
 ## Vérifier un webhook
 
@@ -150,27 +122,22 @@ try {
 
 Voir [Codes d'erreur](/resources/error-codes).
 
-## Fonctions dépréciées
+## Fonctions non disponibles
 
-L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guides/orange-account) : SahelPay ne détient pas de solde pour vous. Ces helpers restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés.
+Ces fonctions existent encore dans le SDK, mais l'API ne les propose pas (`404`) :
 
-| Helper | Raison |
-|--------|--------|
-| `withdrawals.*` | Plus de solde chez SahelPay, donc rien à retirer |
-| `payouts.*` | Pas de reversement : SahelPay ne détient pas vos fonds |
-| `refunds.*` | Remboursez vos clients depuis votre compte Orange Money (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` / `503 REFUNDS_UNAVAILABLE`) |
-| `secureOrders.*` | [Paiement sécurisé](/api-reference/secure-orders) non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
-| `items` (paiements), `product_id` (liens) | [Programme Partenaires SPAY](/guides/partners) fermé (`PARTNER_PROGRAMME_CLOSED`) |
-| `hasCapability()` & co. | Table statique non fiable : seul `ORANGE_MONEY` est disponible |
-| `GatewayEventSource` / `useGatewayStream()` | Retiré de l'export public (flux admin SahelPay) |
+- `payments.details()`, `list()`, `reconcile()`, `expire()`
+- `paymentLinks.*`, `portal.*`, `invoices.*`, `customers.*`
+- `plans.update()`, `delete()`, `deactivate()`, `sendLink()`, et les plans publics
+- `subscriptions.create()`, `list()`, `cancel()`, `previewReminder()`
+- `webhooks.test()`, `listLogs()`, `retry()`, `listEvents()`
+- `withdrawals.*`, `payouts.*`, `refunds.*`, `secureOrders.*`, `items`
+- `hasCapability()`, `GatewayEventSource`, `useGatewayStream()`
 
-## Billing 1.3.0
+Les liens de paiement et l'historique des webhooks se gèrent dans le [tableau de bord](https://dashboard.sahelpay.africa). Remboursez vos clients depuis votre compte Orange Money.
 
-Clients sans téléphone via `customer_external_ref`/`customer_email`/`customer_id`,
-essais (`trial_end`), périodes (`current_period_start/end`), lecture par ID et import.
-Les trois SDK exposent aussi les factures et la pagination. ACTIVE ≠ paid : lire la
-facture et l'abonnement canoniques avant d'accorder des droits payés.
-Voir le [guide Billing français/anglais](/guides/subscriptions) pour les signatures,
-les garanties de rejeu et le parcours TEST sans numéro inventé.
+## Abonnements clients
 
-Version actuelle sur npm (4 décembre 2026) : `npm install @sahelpay/sdk@^1.4.1`.
+Disponibles : `plans.create()`, `plans.list()`, `plans.listPage()`, `subscriptions.createWithPayment()`, `subscriptions.retrieve()` et `subscriptions.import()`.
+
+Voir le [guide des abonnements](/guides/subscriptions).

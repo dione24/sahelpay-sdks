@@ -153,10 +153,6 @@ Le statut est `INITIATED` jusqu'à ce que le client clique sur **Payer**, puis `
 | `400` | `BAD_REQUEST` | Champ invalide, provider autre que `ORANGE_MONEY`, métadonnées de test en production, moyen de paiement indisponible |
 | `401` | `PRODUCTION_KEY_DISABLED` | Clé live sans accès production |
 | `403` | `PAID_SUBSCRIPTION_REQUIRED` | Offre SahelPay non payée ou expirée |
-| `403` | `ORANGE_ACCOUNT_REQUIRED` | Paiement réel sans [compte Orange Money](/guides/orange-account) validé |
-| `403` | `ORANGE_ACCOUNT_INACTIVE` | Compte Orange Money désactivé (au lancement du paiement) |
-| `403` | `MERCHANT_PAYMENT_DISABLED` | Le compte n'est pas autorisé à créer ce paiement |
-| `403` | `PARTNER_PROGRAMME_CLOSED` | `items` en production : le [programme Partenaires SPAY](/guides/partners) est fermé |
-| `409` | — | Même clé d'idempotence, demande différente |
-| `409` | `PAYMENT_RECREATE_REQUIRED` | Paiement créé avant la connexion du compte Orange Money (au lancement) : créez-en un nouveau |
+| `409` | `OPERATOR_ACCOUNT_UNAVAILABLE` | Paiement réel sans [compte Orange Money](/guides/orange-account) validé |
+| `409` | `IDEMPOTENCY_KEY_CONFLICT` / `IDEMPOTENCY_KEY_REUSED` | Même clé d'idempotence, demande ou application différente |
 | `429` | `RATE_LIMIT_EXCEEDED` | Plus de 10 créations par minute |
