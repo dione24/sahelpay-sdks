@@ -38,7 +38,7 @@ curl https://api.sahelpay.ml/v1/payments/history \
 | **Production** | `sk_live_xxx` | `https://api.sahelpay.ml` |
 
 <Note>
-  Le sandbox est un mode logique porté par les clés `sk_test_...` : utilisez la même base URL API. Avec `metadata.sandbox: true`, l'appel part vers l'environnement de test de l'opérateur ; avec `metadata.sahelpay_mock: true`, le simulateur SahelPay répond sans aucun appel opérateur. Ces deux métadonnées sont refusées en production.
+  Le sandbox est un mode logique porté par les clés `sk_test_...` : utilisez la même base URL API. Par défaut, le simulateur SahelPay répond sans aucun appel opérateur ; avec `metadata.sandbox: true`, **Payer** ouvre la page de test d'Orange. Cette métadonnée est refusée en production.
 </Note>
 
 ## Clé live : conditions d'utilisation
@@ -67,10 +67,11 @@ Sans accès production, tout le compte fonctionne en sandbox : les clés live so
 
 Si vous pensez que votre clé secrète a été compromise :
 
-1. Allez dans **Dashboard** → **Développeurs** → **Clés API**
-2. Cliquez sur **Régénérer**
-3. Mettez à jour votre application avec la nouvelle clé
+1. Allez dans **Applications** → votre application → **Clés API et réglages**
+2. Choisissez combien de temps l'ancienne clé reste valable (de « Aucune » à 7 jours). Si la clé a fuité, choisissez « Aucune »
+3. Cliquez sur **Faire tourner la clé** et copiez la nouvelle clé
+4. Mettez à jour votre application
 
 <Warning>
-  La régénération invalide immédiatement l'ancienne clé. Assurez-vous de mettre à jour votre application rapidement.
+  La clé complète n'est affichée qu'une seule fois. **Révoquer** l'arrête immédiatement, sans la remplacer.
 </Warning>

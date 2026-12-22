@@ -65,10 +65,10 @@ sequenceDiagram
 
 <Steps>
   <Step title="Créer un compte">
-    Inscription gratuite sur [app.sahelpay.ml/register](https://app.sahelpay.ml/register). Le mode test est disponible tout de suite.
+    Inscription gratuite sur [dashboard.sahelpay.africa/inscription](https://dashboard.sahelpay.africa/inscription). Le mode test est disponible tout de suite.
   </Step>
   <Step title="Récupérer vos clés API">
-    Dans le dashboard, section **Développeurs** → **Clés API** (`sk_test_...` pour la sandbox).
+    Dans le tableau de bord : **Applications** → votre application → **Clés API et réglages** (`sk_test_...` pour la sandbox). La clé complète n'est affichée qu'une fois.
   </Step>
   <Step title="Intégrer en sandbox">
     Suivez le [guide de démarrage rapide](/quickstart). La sandbox est gratuite.
@@ -99,7 +99,7 @@ Abonnement mensuel, **sans commission SahelPay** sur vos paiements et **sans pla
 | `ORANGE_MONEY` | ✅ Disponible | Mali |
 
 <Note>
-  Utilisez toujours une clé `sk_test_...` pour vos tests. Pour simuler un paiement sans aucun appel opérateur, envoyez `metadata.sahelpay_mock: true` (option `mock` des SDKs).
+  Utilisez toujours une clé `sk_test_...` pour vos tests. Par défaut, elles utilisent le simulateur SahelPay, sans aucun appel opérateur : voir [Tests](/guides/testing).
 </Note>
 
 ## Fonctionnalités principales

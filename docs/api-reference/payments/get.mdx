@@ -41,7 +41,7 @@ curl https://api.sahelpay.ml/v1/payments/8d6f1c2e-.../status \
 }
 ```
 
-Pour un paiement simulé (`sahelpay_mock`), cet appel applique le statut simulé et déclenche le webhook correspondant.
+En test, le statut change après **Payer** sur la page de paiement : voir [Tests](/guides/testing).
 
 SDKs : `sahelpay.payments.retrieve(id)` / `checkStatus(id)` (JS), `client.payments.retrieve(id)` / `check_status(id)` (Python), `$sahelpay->payments->verify($id)` (PHP).
 

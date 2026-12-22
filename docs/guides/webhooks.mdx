@@ -5,7 +5,7 @@ description: "Recevoir et traiter les notifications de paiement"
 
 # Webhooks
 
-Les webhooks vous notifient en temps réel des changements de statut. Configurez l'URL (HTTPS, publique) et récupérez le secret `whsec_...` dans le dashboard, par application (**Développeurs → Webhooks**, jusqu'à 16 endpoints). Chaque endpoint a un mode : `test`, `live` ou les deux. Un événement de test n'est livré qu'aux endpoints `test`, un événement live qu'aux endpoints `live`. Sans secret configuré, SahelPay n'envoie aucun webhook.
+Les webhooks vous notifient en temps réel des changements de statut. Configurez l'URL (HTTPS, publique) et récupérez le secret `whsec_...` dans le dashboard, par application (**Applications → votre application → Webhooks**, jusqu'à 16 endpoints). Chaque endpoint a un mode : `test`, `live` ou les deux. Un événement de test n'est livré qu'aux endpoints `test`, un événement live qu'aux endpoints `live`. Sans secret configuré, SahelPay n'envoie aucun webhook.
 
 <Warning>
   **Le webhook est la source de vérité.** Ne marquez jamais une commande comme "payée" sans avoir reçu et vérifié un webhook `payment.success`.
@@ -22,7 +22,7 @@ Les webhooks vous notifient en temps réel des changements de statut. Configurez
 | `payment.pending` | Paiement en attente de confirmation opérateur |
 | `payment.expired` | Paiement expiré, quelle qu'en soit la cause : délai écoulé, expiration manuelle (`POST /v1/payments/{id}/expire`) ou réconciliation |
 | `payment.updated` | Autre changement de statut |
-| `webhook.test` | Test de connectivité envoyé par `POST /v1/webhooks/test` |
+| `webhook.test` | Test de connectivité, envoyé depuis le tableau de bord (**Envoyer un test**) |
 
 <Note>
   `payment.cancelled` figure au catalogue mais un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired`.
@@ -190,28 +190,7 @@ identifiant d'événement ; dédupliquez-le après vérification de la signature
 
 ## Tester les webhooks
 
-<CodeGroup>
-
-```bash cURL
-curl -X POST https://api.sahelpay.ml/v1/webhooks/test \
-  -H "Authorization: Bearer sk_test_xxx"
-```
-
-```typescript Node.js
-await sahelpay.webhooks.test();
-```
-
-```python Python
-client.webhooks.test()
-```
-
-```php PHP
-$sahelpay->webhooks->test();
-```
-
-</CodeGroup>
-
-Cet appel (5 par minute au maximum) envoie `webhook.test` vers l'URL configurée. Pour recevoir un vrai `payment.success` ou `payment.failed` sans appel opérateur, créez un paiement simulé (`metadata.sahelpay_mock: true`, `hosted_checkout: false`) puis appelez `GET /v1/payments/{id}/status` : voir [Tests](/guides/testing).
+Dans le tableau de bord, ouvrez l'endpoint (**Applications** → votre application → **Webhooks**) et cliquez sur **Envoyer un test** : SahelPay lui envoie `webhook.test`. Pour recevoir un vrai `payment.success` ou `payment.failed`, payez avec le simulateur : voir [Tests](/guides/testing).
 
 ## Bonnes pratiques
 

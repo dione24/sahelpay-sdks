@@ -39,8 +39,8 @@ POST /v1/payments
 | `client_reference` | string | | Votre référence de commande (120 caractères max), renvoyée dans les webhooks |
 | `return_url` | string | | URL HTTPS de votre site, hors domaines SahelPay. Le client y est renvoyé automatiquement après un paiement confirmé |
 | `success_url` / `cancel_url` | string | | URLs complémentaires conservées sur le paiement |
-| `hosted_checkout` | boolean | | `true` : `redirect_url` = checkout hébergé SahelPay. `false` (défaut API) : initiation immédiate, `redirect_url` = page de l’opérateur. Les SDKs envoient `true` par défaut |
-| `metadata` | object | | Données libres. `sahelpay_mock: true` (simulateur) ou `sandbox: true` (sandbox de l'opérateur) en test uniquement ; `marketplace` (objet, champs filtrés) |
+| `hosted_checkout` | boolean | ✅ | Doit valoir `true` : `redirect_url` = page de paiement SahelPay. `false` ou absent : `400`. Les SDKs envoient `true` par défaut |
+| `metadata` | object | | Données libres. `sandbox: true` (page de test d'Orange) ou `sahelpay_mock: true` (simulateur, déjà le défaut) en test uniquement ; `marketplace` (objet, champs filtrés) |
 
 Les champs inconnus sont refusés (`400`).
 
@@ -124,8 +124,8 @@ $payment = $sahelpay->payments->initiate([
     "amount_order": 5000,
     "amount_charged": 5000,
     "currency": "XOF",
-    "redirect_url": "https://app.sahelpay.ml/checkout/8d6f1c2e-4b1a-4c55-9a0e-3f2b7c1d9e10",
-    "checkout_url": "https://app.sahelpay.ml/checkout/8d6f1c2e-4b1a-4c55-9a0e-3f2b7c1d9e10",
+    "redirect_url": "https://pay.sahelpay.africa/checkout/8d6f1c2e-4b1a-4c55-9a0e-3f2b7c1d9e10",
+    "checkout_url": "https://pay.sahelpay.africa/checkout/8d6f1c2e-4b1a-4c55-9a0e-3f2b7c1d9e10",
     "expires_at": null,
     "created_at": "2026-10-03T10:00:00.000Z",
     "updated_at": "2026-10-03T10:00:00.000Z"
@@ -133,8 +133,7 @@ $payment = $sahelpay->payments->initiate([
 }
 ```
 
-- Avec `hosted_checkout: true`, le statut est `INITIATED` jusqu'à ce que le client ouvre le checkout.
-- Avec `hosted_checkout: false`, la réponse contient aussi `provider_ref` et `redirect_url` pointe vers la page de l'opérateur ; le statut passe à `PENDING`.
+Le statut est `INITIATED` jusqu'à ce que le client clique sur **Payer**, puis `PENDING`.
 
 ## Statuts
 
@@ -144,7 +143,7 @@ $payment = $sahelpay->payments->initiate([
 | `PENDING` | En attente de validation du client |
 | `SUCCESS` | Paiement confirmé |
 | `FAILED` | Paiement échoué |
-| `EXPIRED` | Expiré (délai écoulé ou `POST /v1/payments/{id}/expire`) |
+| `EXPIRED` | Expiré (délai écoulé) |
 
 ## Erreurs
 

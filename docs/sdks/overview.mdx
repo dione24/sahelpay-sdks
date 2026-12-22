@@ -38,7 +38,6 @@ SahelPay fournit des SDKs pour JavaScript/TypeScript, PHP et Python.
 | Expirer | `payments.expire()` | `payments->expire()` | `payments.expire()` | ✅ |
 | Liens de paiement | `paymentLinks.*` (dont `update`, `delete`, `retrieveById`) | `paymentLinks->*` | `payment_links.*` | ✅ |
 | Webhooks : vérification | `webhooks.constructEvent()` | `webhooks->constructEvent()` | `webhooks.construct_event()` | ✅ `t=...,v1=...` uniquement |
-| Webhooks : test | `webhooks.test()` | `webhooks->test()` | `webhooks.test()` | ✅ |
 | Webhooks : livraisons, relances | `webhooks.listLogs()` / `retry()` | `webhooks->logs()` / `retry()` | `webhooks.list_logs()` / `retry()` | ✅ |
 | Paiement sécurisé | `secureOrders.*` | `secureOrders->*` | `secure_orders.*` | ❌ [non disponible](/api-reference/secure-orders), déprécié |
 | Customer Portal | `portal.createSession()` | `portal->createSession()` | `portal.create_session()` | ✅ |
@@ -54,8 +53,8 @@ L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guide
 |--------|-------|
 | `idempotency_key` | Envoyée dans `X-Idempotency-Key` (obligatoire côté API). Les trois SDKs en génèrent une aléatoire si vous ne la fournissez pas ; passez une clé stable liée à votre commande pour que les retries ne créent pas de doublon |
 | `hosted_checkout` | `true` par défaut dans les SDKs : `redirect_url` pointe vers le checkout SahelPay |
-| `mock` | `metadata.sahelpay_mock = true` : simulateur SahelPay, clé de test uniquement |
-| `sandbox` | `metadata.sandbox = true` : sandbox de l'opérateur, clé de test uniquement |
+| `mock` | `metadata.sahelpay_mock = true` : simulateur SahelPay (déjà le défaut avec une clé de test) |
+| `sandbox` | `metadata.sandbox = true` : page de test d'Orange, clé de test uniquement |
 
 ## Capabilities
 

@@ -96,22 +96,20 @@ Voir [Livraisons et relances](/api-reference/webhooks/deliveries).
 
 ## Tester sans appel opérateur
 
-L'option `mock` active le simulateur SahelPay (statut piloté par le montant : `4000` réussi, `4001` échoué, `4002` en attente, `4003` erreur opérateur). `sandbox` appelle l'environnement de test de l'opérateur. Les deux sont refusées avec une clé live.
+Avec une clé de test, le simulateur SahelPay est utilisé par défaut (`mock` le demande explicitement) : ouvrez `redirect_url`, cliquez sur **Payer** et choisissez l'issue. Les montants `4000` (réussi), `4001` (échoué) et `4002` (en attente) l'imposent. `sandbox` ouvre la page de test d'Orange. Les deux options sont refusées avec une clé live. Voir [Tests](/guides/testing).
 
 ```php
 $payment = $sahelpay->payments->initiate([
     'amount' => 4000,
-    'provider' => 'ORANGE_MONEY',
-    'customer_phone' => '+22370123456',
-    'hosted_checkout' => false,
-    'mock' => true,
+    'client_reference' => 'test-4000-1',
     'idempotency_key' => 'test-4000-1',
 ]);
 
+echo $payment->redirect_url; // à ouvrir dans un navigateur, puis « Payer »
+
+// Après « Payer » et « Continuer » :
 $status = $sahelpay->payments->verify($payment->id);
 echo $status->status; // SUCCESS
-
-$sahelpay->webhooks->test(); // envoie webhook.test vers votre endpoint configuré
 ```
 
 ## Vérifier le statut

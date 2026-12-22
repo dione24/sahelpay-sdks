@@ -73,8 +73,8 @@ facture sera préparée à la fin de l'essai par le worker horaire. `create()` a
 `start_date` et `trial_end`, mais ne produit pas de lien immédiat.
 
 Pour vérifier un paiement sans opérateur ni personne réelle, utilisez le
-[simulateur SahelPay](/guides/testing) avec une clé TEST, `mock: true`, montant
-`4000`, `hosted_checkout: false`. Un paiement simulé indépendant ne règle pas
+[simulateur SahelPay](/guides/testing) avec une clé TEST et le montant
+`4000`. Un paiement simulé indépendant ne règle pas
 à lui seul votre facture Billing : ne déduisez jamais les droits d'un simple
 `payment.success`. Les fixtures du dépôt rejouent hors réseau essais, factures,
 signatures, doublons et réponses de reprise. Aucun test clock public n'est promis.
@@ -388,7 +388,7 @@ activation method. See the [preview reference](/api-reference/subscriptions/remi
 
 For offline tests, use the repository's Billing response/signature fixtures. For an
 operator-free payment test, use a TEST key and the [simulator](/guides/testing) with
-`mock:true`, amount `4000`, `hosted_checkout:false`. An unrelated simulated payment
+amount `4000`. An unrelated simulated payment
 alone does not settle a Billing invoice. `webhook.test` checks connectivity only.
 
 Errors: 400 validation/invalid identity or dates; 401 invalid key; 404 missing or

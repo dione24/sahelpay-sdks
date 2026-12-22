@@ -7,34 +7,32 @@ description: "Montants et données de test pour le sandbox"
 
 Utilisez ces données pour tester votre intégration en sandbox (gratuite, sans abonnement).
 
-## Déclencheurs du simulateur
+## Montants du simulateur
 
-Avec `metadata.sahelpay_mock: true` (option SDK `mock`), le statut final est piloté par le **montant** :
+Avec une clé de test, le simulateur SahelPay remplace la page d'Orange. Pour un montant libre, vous choisissez l'issue à l'écran. Pour ces montants, elle est imposée :
 
 | Montant | Résultat |
 |---------|----------|
 | `4000` | ✅ Paiement réussi |
-| `4001` | ❌ Échec — solde insuffisant |
+| `4001` | ❌ Paiement échoué |
 | `4002` | ⏳ Paiement en attente |
-| `4003` | ❌ Échec — erreur opérateur |
-| Autre montant valide | ✅ Paiement réussi |
+| `4003` | ❌ Paiement échoué |
+| `4004` | ⌛ Paiement expiré |
 
 <Note>
-  Il n'y a pas de numéros de téléphone de test : le simulateur ne regarde que le
-  montant. Utilisez un numéro malien valide au format international `+223XXXXXXXX`.
-  Créez le paiement avec `hosted_checkout: false`, puis lisez `GET /v1/payments/{id}/status`.
+  Aucun numéro de téléphone n'est nécessaire. Créez le paiement avec `hosted_checkout: true`, ouvrez
+  `checkout_url` et cliquez sur **Payer** : voir le [guide de test](/guides/testing).
 </Note>
 
 ## Clés de test
 
 ```
-Public Key:     pk_test_xxxxxxxxxxxxxxxx
 Secret Key:     sk_test_xxxxxxxxxxxxxxxx
 Webhook Secret: whsec_xxxxxxxxxxxxxxxx
 ```
 
-Vos vraies clés de test sont dans le dashboard (**Développeurs** → **Clés API**).
+Vos vraies clés de test sont dans le tableau de bord (**Applications** → votre application → **Clés API et réglages**). La clé complète n'est affichée qu'une fois, à sa création : si vous ne l'avez pas copiée, cliquez sur **Faire tourner la clé**.
 
 <Note>
-  Les clés de test utilisent la base URL `https://api.sahelpay.ml`. Avec `metadata.sahelpay_mock: true`, le simulateur SahelPay répond sans appel opérateur ; avec `metadata.sandbox: true`, l'appel part vers l'environnement de test de l'opérateur. Ces deux métadonnées sont refusées en production.
+  Les clés de test utilisent la base URL `https://api.sahelpay.ml`. Par défaut, le simulateur SahelPay répond sans appel opérateur ; avec `metadata.sandbox: true`, **Payer** ouvre la page de test d'Orange. Cette métadonnée est refusée en production.
 </Note>
