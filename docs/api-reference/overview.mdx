@@ -14,7 +14,7 @@ L'API SahelPay est une API REST qui utilise JSON pour les requêtes et réponses
 | **Sandbox** | `https://api.sahelpay.ml` |
 | **Production** | `https://api.sahelpay.ml` |
 
-Le mode est déterminé par la clé (`sk_test_...` ou `sk_live_...`). Une clé ne voit que les objets de son mode et de son application : une clé de test ne lit pas un paiement live, et inversement (`404`). Pour le simulateur SahelPay sans appel opérateur, ajoutez `metadata.sahelpay_mock: true` à la création du paiement ; `metadata.sandbox: true` appelle l'environnement de test de l'opérateur.
+Le mode est déterminé par la clé (`sk_test_...` ou `sk_live_...`). Une clé ne voit que les objets de son mode et de son application : une clé de test ne lit pas un paiement live, et inversement (`404`). En test, le simulateur SahelPay est utilisé par défaut ; `metadata.sandbox: true` ouvre la page de test d'Orange.
 
 ## Authentification
 
@@ -68,7 +68,7 @@ Voir [Codes d'erreur](/resources/error-codes).
 
 ## Rate limiting
 
-Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus strictes, notamment `POST /v1/payments` (10 par minute) et `POST /v1/payments/{id}/reconcile` (10 par minute). Au-delà : `429 RATE_LIMIT_EXCEEDED`.
+Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus strictes, notamment `POST /v1/payments` (10 par minute). Au-delà : `429 RATE_LIMIT_EXCEEDED`.
 
 ## Idempotence
 
@@ -80,78 +80,27 @@ Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus st
 
 | Endpoint | Méthode | Description |
 |----------|---------|-------------|
-| `/v1/payments` | `POST` | Créer un paiement mobile money |
-| `/v1/payments/{id}/status` | `GET` | Statut d'un paiement (clé secrète) |
-| `/v1/payments/{id}` | `GET` | Statut public (sans clé, utilisé par les pages de paiement) |
-| `/v1/payments/{id}/details` | `GET` | Détails complets (montants, client, URLs) |
-| `/v1/payments/{id}/reconcile` | `POST` | Revérifier auprès de l'opérateur |
-| `/v1/payments/{id}/expire` | `POST` | Expirer un paiement non terminal dont `expires_at` est dépassé (émet `payment.expired`) |
-| `/v1/payments/search` | `GET` | Rechercher par `client_reference` |
-| `/v1/payments/history` | `GET` | Historique (voir la limite documentée) |
-
-### Liens de paiement
-
-| Endpoint | Méthode | Description |
-|----------|---------|-------------|
-| `/v1/payment-links` | `POST` | Créer un lien de paiement |
-| `/v1/payment-links` | `GET` | Lister vos liens |
-| `/v1/payment-links/by-id/{id}` | `GET` | Un de vos liens par id |
-| `/v1/payment-links/{slug}` | `GET` | Lien public par slug |
-| `/v1/payment-links/{id}` | `PATCH` | Modifier un lien |
-| `/v1/payment-links/{id}` | `DELETE` | Supprimer (archiver) un lien |
-| `/v1/payment-links/{id}/activate` | `PATCH` | Activer un lien |
-| `/v1/payment-links/{id}/deactivate` | `PATCH` | Désactiver un lien |
-| `/v1/payment-links/{slug}/qr` | `GET` | QR code du lien |
-
-### Remboursements et reçus
-
-| Endpoint | Méthode | Description |
-|----------|---------|-------------|
-| `/v1/refunds` | `POST` | Non disponible pour vos paiements : remboursez depuis votre compte Orange Money (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` ou `503 REFUNDS_UNAVAILABLE`) |
-| `/v1/transactions/{id}/receipt` | `GET` | Reçu d'une transaction |
-
-<Note>
-  SahelPay ne détient pas votre argent : pas de solde, pas de retrait ni de reversement. Vos ventes arrivent directement sur votre compte Orange Money. `/v1/withdrawals` et `/v1/payouts` ne concernent pas les marchands.
-</Note>
+| `/v1/payments` | `POST` | [Créer un paiement](/api-reference/payments/create) |
+| `/v1/payments/{id}/status` | `GET` | [Lire le statut](/api-reference/payments/get) |
+| `/v1/payments/search` | `GET` | [Rechercher par `client_reference`](/api-reference/payments/search) |
 
 ### Abonnements clients
 
 | Endpoint | Méthode | Description |
 |----------|---------|-------------|
-| `/v1/billing/plans` | `POST` / `GET` | Créer / lister les plans |
-| `/v1/billing/plans/{id}` | `PATCH` / `DELETE` | Modifier / supprimer (ou désactiver) un plan |
-| `/v1/billing/subscriptions` | `POST` / `GET` | Créer / lister les abonnements |
-| `/v1/billing/subscriptions/with-payment` | `POST` | Abonnement + premier lien de paiement |
-| `/v1/billing/subscriptions/{id}` | `DELETE` | Annuler un abonnement |
-| `/v1/billing/customers` | `GET` | Lister vos clients |
-| `/v1/public/plans?merchant_id=` | `GET` | Plans publics (sans clé) |
+| `/v1/billing/plans` | `POST` / `GET` | [Créer](/api-reference/plans/create) / [lister](/api-reference/plans/list) les plans |
+| `/v1/billing/subscriptions/with-payment` | `POST` | [Créer un abonnement et son premier lien de paiement](/api-reference/subscriptions/create) |
+| `/v1/billing/subscriptions/import` | `POST` | [Reprendre une période en cours](/guides/subscriptions) |
+| `/v1/billing/subscriptions/{id}` | `GET` | [Relire un abonnement](/api-reference/subscriptions/get) |
 
-### Customer Portal
+Toute autre route répond `404`.
 
-| Endpoint | Méthode | Description |
-|----------|---------|-------------|
-| `/v1/portal/sessions` | `POST` | Créer une session portail client |
+## Dans le tableau de bord seulement
 
-### Webhooks
+Ces fonctions n'ont pas d'API. Elles se trouvent dans le [tableau de bord](https://dashboard.sahelpay.africa) :
 
-| Endpoint | Méthode | Description |
-|----------|---------|-------------|
-| `/v1/webhooks/logs` | `GET` | Historique des livraisons |
-| `/v1/webhooks/logs/{id}` | `GET` | Détail d'une livraison |
-| `/v1/webhooks/logs/{id}/retry` | `POST` | Relancer une livraison |
-| `/v1/webhooks/stats` | `GET` | Statistiques de livraison |
-| `/v1/webhooks/events` | `GET` | Derniers événements émis (clé de test uniquement) |
-| `/v1/webhooks/events/{event_id}` | `GET` | Un événement par id |
-| `/v1/webhook-event-types` | `GET` | Catalogue des types d'événements |
+- liens de paiement ;
+- liste, détail et export des paiements ;
+- configuration des webhooks, historique et renvoi des livraisons.
 
-Voir [Livraisons](/api-reference/webhooks/deliveries).
-
-### Utilitaires
-
-| Endpoint | Méthode | Description |
-|----------|---------|-------------|
-| `/v1/providers/enabled` | `GET` | Disponibilité du moyen de paiement (public) |
-
-<Note>
-  Le flux OPR n'est pas disponible en production.
-</Note>
+Les remboursements se font depuis votre compte Orange Money : SahelPay ne détient pas votre argent.

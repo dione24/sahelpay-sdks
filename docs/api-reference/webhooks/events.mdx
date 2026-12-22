@@ -11,23 +11,17 @@ description: "Liste des événements webhook SahelPay"
 |-----------|-------------|
 | `payment.success` | Paiement confirmé |
 | `payment.failed` | Paiement échoué |
-| `payment.pending` | Paiement en attente de confirmation opérateur |
-| `payment.expired` | Paiement expiré (délai écoulé, `POST /v1/payments/{id}/expire` ou réconciliation) |
-| `payment.updated` | Autre changement de statut |
+| `payment.expired` | Paiement expiré (délai écoulé) |
 | `invoice.created` | Facture d'échéance d'abonnement créée (avec `payment_url`) |
 | `subscription.payment_due` | Échéance d'abonnement (compatibilité, avec `payment_url`) |
 | `invoice.paid` | Facture réglée |
 | `subscription.renewed` | Abonnement prolongé après paiement |
 | `webhook.test` | Test de connectivité |
 
-Le catalogue à jour est renvoyé par `GET /v1/webhook-event-types`. Un endpoint sans type choisi reçoit tous les événements ; ignorez ceux que vous ne gérez pas.
+Un endpoint sans type choisi reçoit tous les événements ; ignorez ceux que vous ne gérez pas.
 
 <Note>
-  `refund.pending` et `secure_order.*` figurent encore au catalogue mais ne concernent plus les marchands : les remboursements se font depuis votre compte Orange Money et le paiement sécurisé n'est plus proposé.
-</Note>
-
-<Note>
-  `payment.cancelled` figure au catalogue mais un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired`.
+  Un paiement n'a pas de statut « annulé » : un abandon finit en `payment.expired` ou `payment.failed`.
 </Note>
 
 ## Enveloppe

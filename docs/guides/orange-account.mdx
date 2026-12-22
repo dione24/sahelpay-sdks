@@ -29,7 +29,7 @@ La sandbox (clés `sk_test_...`) n'a pas besoin de compte Orange : vous pouvez i
 
 <Steps>
   <Step title="Ouvrir l'écran">
-    Dans le tableau de bord : **Paramètres → Compte Orange Money** ([app.sahelpay.ml/dashboard/settings/orange](https://app.sahelpay.ml/dashboard/settings/orange)). Seul le propriétaire du compte peut le faire ; votre mot de passe est demandé.
+    Dans le tableau de bord : **Compte Orange** ([dashboard.sahelpay.africa/console/compte-orange](https://dashboard.sahelpay.africa/console/compte-orange)). Seul le propriétaire du compte peut le faire ; votre mot de passe est demandé.
   </Step>
   <Step title="Saisir les trois valeurs">
     Collez le Client ID, le Client Secret et la Merchant Key. Vous pouvez aussi indiquer le nom affiché au client par Orange pendant le paiement (facultatif, 30 caractères au plus).
@@ -60,16 +60,14 @@ Si vous désactivez votre compte Orange Money, vous ne pouvez plus encaisser de 
 
 ## Ce qui change pour votre intégration
 
-Rien dans le code : mêmes endpoints, mêmes webhooks signés, même idempotence, même checkout hébergé. Quelques erreurs sont propres au compte Orange :
+Rien dans le code : mêmes endpoints, mêmes webhooks signés, même idempotence, même checkout hébergé. Une erreur est propre au compte Orange :
 
 | HTTP | Code | Cause | Que faire |
 |------|------|-------|-----------|
-| `403` | `ORANGE_ACCOUNT_REQUIRED` | Paiement réel sans compte Orange validé | Connectez votre compte et attendez sa validation |
-| `409` | `PAYMENT_RECREATE_REQUIRED` | Paiement créé avant la connexion de votre compte | Créez un nouveau paiement (nouvelle `X-Idempotency-Key`) |
-| `403` | `ORANGE_ACCOUNT_INACTIVE` | Votre compte Orange a été désactivé | Connectez un compte et attendez sa validation ; aucun paiement n'a été lancé |
+| `409` | `OPERATOR_ACCOUNT_UNAVAILABLE` | Paiement réel sans compte Orange validé, ou compte désactivé | Connectez un compte et attendez sa validation |
 
 Liste complète : [Codes d'erreur](/resources/error-codes#compte-orange-money-et-production).
 
 ## Remboursements
 
-L'argent étant sur votre compte Orange Money, **vous remboursez vos clients depuis votre compte Orange**. SahelPay ne détient pas ces fonds et ne peut pas les rembourser : `POST /v1/refunds` est refusé pour ces paiements (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED`).
+L'argent étant sur votre compte Orange Money, **vous remboursez vos clients depuis votre compte Orange**. SahelPay ne détient pas ces fonds et ne peut pas les rembourser.

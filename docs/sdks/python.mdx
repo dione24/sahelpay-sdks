@@ -48,33 +48,6 @@ redirect(payment.redirect_url)
 
 `hosted_checkout=True` par défaut : `redirect_url` pointe vers le checkout SahelPay. Après un paiement confirmé, le client est renvoyé automatiquement vers `return_url`.
 
-## Créer un lien de paiement
-
-```python
-link = sahelpay.payment_links.create(
-    name='Commande #123',
-    fixed_amount=5000,  # prix imposé : le SDK envoie amount_mode FIXED
-    success_redirect_url='https://votre-site.com/merci',
-)
-
-redirect(link.url)  # https://pay.sahelpay.africa/<slug>
-
-sahelpay.payment_links.update(link.id, name='Commande #123 (bis)')
-sahelpay.payment_links.delete(link.id)  # archivage définitif
-```
-
-`title`, `price` et `redirect_url` restent acceptés. Sans montant, le lien est à montant libre (`OPEN`).
-
-## Livraisons webhook
-
-```python
-failed = sahelpay.webhooks.list_logs(status='FAILED', limit=20)
-for log in failed['logs']:
-    sahelpay.webhooks.retry(log['id'])
-```
-
-Voir [Livraisons et relances](/api-reference/webhooks/deliveries).
-
 ## Vérifier le statut
 
 ```python
@@ -155,24 +128,21 @@ def webhook(request):
   Les autres (`invoice.*`, `subscription.*`, `webhook.test`) restent des dictionnaires.
 </Note>
 
-## Fonctions dépréciées
+## Fonctions non disponibles
 
-L'argent de vos ventes arrive directement sur votre [compte Orange Money](/guides/orange-account) : SahelPay ne détient pas de solde pour vous. Ces helpers restent dans le SDK pour ne pas casser les intégrations existantes, mais ne doivent plus être utilisés.
+Ces fonctions existent encore dans le SDK, mais l'API ne les propose pas (`404`) :
 
-| Helper | Raison |
-|--------|--------|
-| `withdrawals.*` | Plus de solde chez SahelPay, donc rien à retirer |
-| `payouts.*` | Pas de reversement : SahelPay ne détient pas vos fonds |
-| `refunds.*` | Remboursez vos clients depuis votre compte Orange Money (`DIRECT_SETTLEMENT_REFUND_UNSUPPORTED` / `503 REFUNDS_UNAVAILABLE`) |
-| `secure_orders.*` | [Paiement sécurisé](/api-reference/secure-orders) non disponible (`SECURE_ORDERS_UNAVAILABLE`) |
-| `has_capability()` & co. | Table statique non fiable : seul `ORANGE_MONEY` est disponible |
-| `gateway_stream` | Flux réservé à l'administration SahelPay |
+- `payments.details()`, `list()`, `reconcile()`, `expire()`
+- `payment_links.*`, `portal.*`, `invoices.*`, `customers.*`
+- la modification et la suppression des plans
+- `subscriptions.create()`, `list()`, `cancel()`, `preview_reminder()`
+- `webhooks.test()`, `list_logs()`, `retry()`
+- `withdrawals.*`, `payouts.*`, `refunds.*`, `secure_orders.*`, `has_capability()`, `gateway_stream`
 
-## Billing 1.3.0
+Les liens de paiement et l'historique des webhooks se gèrent dans le [tableau de bord](https://dashboard.sahelpay.africa). Remboursez vos clients depuis votre compte Orange Money.
 
-Clients sans téléphone via `customer_external_ref`/`customer_email`/`customer_id`,
-essais (`trial_end`), périodes (`current_period_start/end`), lecture par ID et import.
-Les trois SDK exposent aussi les factures et la pagination. ACTIVE ≠ paid : lire la
-facture et l'abonnement canoniques avant d'accorder des droits payés.
-Voir le [guide Billing français/anglais](/guides/subscriptions) pour les signatures,
-les garanties de rejeu et le parcours TEST sans numéro inventé.
+## Abonnements clients
+
+Disponibles : `plans.create()`, `plans.list()`, `plans.list_page()`, `subscriptions.create_with_payment()`, `subscriptions.retrieve()` et `subscriptions.import_period()`.
+
+Voir le [guide des abonnements](/guides/subscriptions).

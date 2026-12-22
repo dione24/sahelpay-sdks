@@ -37,8 +37,8 @@ Logos officiels (SVG/PNG), règles d'usage, bouton « Payer avec SahelPay » (HT
 - **Sandbox gratuite** et illimitée avec les clés `sk_test_...`.
 - **Production** : KYC validé, compte Orange Money validé, offre payée (Starter 9 900, Pro 19 900, Entreprise à partir de 49 900 FCFA par mois), puis accès production accordé par SahelPay. **Aucune commission SahelPay, aucun plafond SahelPay** sur le volume encaissé. Voir [Passer en production](https://docs.sahelpay.ml/guides/going-live).
 - `X-Idempotency-Key` **obligatoire** sur `POST /v1/payments`.
-- **Remboursements** : faits par le marchand depuis son compte Orange Money (`POST /v1/refunds` refusé).
-- **Retirés pour les marchands** (helpers SDK conservés mais dépréciés) : solde et retraits, payouts, paiement sécurisé (`/v1/secure-orders`), splits, programme Partenaires SPAY (`items[]`). **OPR** limité à la sandbox.
+- **Remboursements** : faits par le marchand depuis son compte Orange Money, sans API.
+- **Absents de l'API** (`404`, helpers SDK conservés) : liens de paiement, portail client, liste, détail et réconciliation des paiements, historique des webhooks, factures et clients, retraits, reversements, remboursements, paiement sécurisé, programme Partenaires. Liens, paiements et webhooks se gèrent dans le tableau de bord.
 
 Voir [l'historique des changements](https://docs.sahelpay.ml/resources/changelog).
 
@@ -46,21 +46,11 @@ Voir [l'historique des changements](https://docs.sahelpay.ml/resources/changelog
 
 | Feature | API | JS/TS | PHP | Python |
 | --- | --- | --- | --- | --- |
-| Paiements (create / status / search / details / reconcile) | ✅ | ✅ | ✅ | ✅ |
+| Paiements (create / status / search) | ✅ | ✅ | ✅ | ✅ |
 | Polling (attendre un statut final) | ✅ | ✅ | ❌ | ✅ |
 | Option `mock` (simulateur) / `sandbox` (sandbox Orange) | ✅ | ✅ | ✅ | ✅ |
-| `items[]` Partenaires SPAY | ❌ programme fermé | (déprécié) | (déprécié) | ❌ |
-| Payment Links (create / list / retrieve / activate / deactivate) | ✅ | ✅ | ✅ | ✅ |
-| QR code payment link (`/v1/payment-links/:slug/qr`) | ✅ | ✅ | ✅ | ❌ |
 | Webhook signature verify / construct | ✅ | ✅ | ✅ | ✅ |
-| Retraits | ❌ pas de solde chez SahelPay | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
-| Paiement sécurisé à la livraison | ❌ non disponible | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
-| Customer Portal | ✅ | ✅ | ✅ | ✅ |
-| Payouts | ❌ indisponible | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
-| Remboursements | ❌ depuis votre compte Orange | (helpers dépréciés) | (helpers dépréciés) | (helpers dépréciés) |
-| Billing : plans / abonnements / clients / factures | ✅ `/v1/billing/*` | ✅ 1.3.0 | ✅ 1.3.0 | ✅ 1.3.0 |
-
-> ⚠️ : le helper existe mais appelle une route ou un payload que l'API n'accepte plus. Utilisez l'appel HTTP documenté en attendant la correction du SDK.
+| Billing : plans, abonnement avec paiement, import, lecture | ✅ `/v1/billing/*` | ✅ 1.3.0 | ✅ 1.3.0 | ✅ 1.3.0 |
 
 ## Concepts communs
 
@@ -111,7 +101,7 @@ v1 = hex(hmac_sha256(secret=WHSEC, message=t + "." + raw_body))
 
 Événements émis :
 
-- `payment.success`, `payment.failed`, `payment.pending`, `payment.expired`, `payment.updated`
+- `payment.success`, `payment.failed`, `payment.expired`
 - `invoice.created`, `subscription.payment_due`, `invoice.paid`, `subscription.renewed`
 - `webhook.test`
 
@@ -264,9 +254,9 @@ Envoyez exactement `Authorization: Bearer sk_test_...` (jamais une clé `pk_...`
 
 La clé live n'est acceptée qu'une fois l'accès production accordé par SahelPay (KYC validé, compte Orange Money validé, offre payée). `PAID_SUBSCRIPTION_REQUIRED` : l'offre n'est pas payée ou a expiré. Voir [Passer en production](https://docs.sahelpay.ml/guides/going-live).
 
-### `403 ORANGE_ACCOUNT_REQUIRED` / `403 ORANGE_ACCOUNT_INACTIVE` / `409 PAYMENT_RECREATE_REQUIRED`
+### `409 OPERATOR_ACCOUNT_UNAVAILABLE`
 
-Pas de compte Orange Money validé, compte désactivé, ou paiement créé avant la connexion du compte (créez-en un nouveau). Voir [Connecter votre compte Orange Money](https://docs.sahelpay.ml/guides/orange-account).
+Pas de compte Orange Money validé. Voir [Connecter votre compte Orange Money](https://docs.sahelpay.ml/guides/orange-account).
 
 ### `400 IDEMPOTENCY_KEY_REQUIRED`
 
@@ -284,7 +274,7 @@ La signature est calculée sur le **corps brut** :
 
 - Vérifier que le client a validé sur la page Orange Money.
 - Vérifier que le webhook arrive (HTTPS, route accessible).
-- En secours : `GET /v1/payments/{id}/status` ou `POST /v1/payments/{id}/reconcile`.
+- En secours : `GET /v1/payments/{id}/status`.
 
 ### « Timeout / network error »
 

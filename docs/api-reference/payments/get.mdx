@@ -6,7 +6,7 @@ description: "Lire le statut d'un paiement"
 
 # Statut d'un paiement
 
-## Endpoint authentifié (recommandé)
+## Endpoint
 
 ```
 GET /v1/payments/{id}/status
@@ -49,14 +49,6 @@ SDKs : `sahelpay.payments.retrieve(id)` / `checkStatus(id)` (JS), `client.paymen
   Si le paiement est introuvable, la réponse est `200` avec `{ "success": false, "message": "PaymentIntent not found" }`.
 </Note>
 
-## Endpoint public
-
-```
-GET /v1/payments/{id}
-```
-
-Sans clé API (20 requêtes par minute) : utilisé par les pages de paiement SahelPay. Il renvoie `id`, `status`, les montants, `currency`, `reference` (votre `client_reference` ou un code court), `return_url`, `created_at` et `updated_at`. Si un paiement est `PENDING` depuis plus de quelques secondes, l'appel déclenche une revérification auprès de l'opérateur.
-
 ## Statuts
 
 | Statut | Description |
@@ -65,4 +57,4 @@ Sans clé API (20 requêtes par minute) : utilisé par les pages de paiement Sah
 | `PENDING` | En attente de validation du client |
 | `SUCCESS` | Paiement confirmé |
 | `FAILED` | Paiement échoué |
-| `EXPIRED` | Expiré (délai écoulé ou `POST /v1/payments/{id}/expire`) |
+| `EXPIRED` | Expiré (délai écoulé) |

@@ -26,7 +26,7 @@ Vous avez deux types de clés :
 Incluez votre clé secrète dans le header `Authorization` :
 
 ```bash
-curl https://api.sahelpay.ml/v1/payments/history \
+curl "https://api.sahelpay.ml/v1/payments/search?client_reference=order-123" \
   -H "Authorization: Bearer sk_test_xxx"
 ```
 
@@ -49,7 +49,7 @@ Une clé `sk_live_...` n'est acceptée qu'une fois l'accès production accordé 
 |-----------|---------|
 | Accès production non ouvert | `401 PRODUCTION_KEY_DISABLED` |
 | Offre non payée ou expirée | `403 PAID_SUBSCRIPTION_REQUIRED` |
-| Pas de compte Orange Money validé | `403 ORANGE_ACCOUNT_REQUIRED` |
+| Pas de compte Orange Money validé | `409 OPERATOR_ACCOUNT_UNAVAILABLE` |
 
 Sans accès production, tout le compte fonctionne en sandbox : les clés live sont refusées (jamais simulées).
 
