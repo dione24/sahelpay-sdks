@@ -68,7 +68,7 @@ Voir [Codes d'erreur](/resources/error-codes).
 
 ## Rate limiting
 
-Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus strictes, notamment `POST /v1/payments` (10 par minute), `POST /v1/payments/{id}/reconcile` (10 par minute) et `POST /v1/webhooks/test` (5 par minute). Au-delà : `429 RATE_LIMIT_EXCEEDED`.
+Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus strictes, notamment `POST /v1/payments` (10 par minute) et `POST /v1/payments/{id}/reconcile` (10 par minute). Au-delà : `429 RATE_LIMIT_EXCEEDED`.
 
 ## Idempotence
 
@@ -136,7 +136,6 @@ Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus st
 
 | Endpoint | Méthode | Description |
 |----------|---------|-------------|
-| `/v1/webhooks/test` | `POST` | Envoyer `webhook.test` vers l'URL configurée |
 | `/v1/webhooks/logs` | `GET` | Historique des livraisons |
 | `/v1/webhooks/logs/{id}` | `GET` | Détail d'une livraison |
 | `/v1/webhooks/logs/{id}/retry` | `POST` | Relancer une livraison |

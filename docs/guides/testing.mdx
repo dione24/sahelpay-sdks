@@ -14,7 +14,7 @@ La sandbox est **gratuite** et ne demande aucun abonnement. Testez toute votre i
 | **URL** | `https://api.sahelpay.ml` | `https://api.sahelpay.ml` |
 | **Clés** | `sk_test_xxx` | `sk_live_xxx` |
 | **Accès** | Gratuit, dès l'inscription | Après la [checklist de mise en production](/guides/going-live) |
-| **Transactions** | Sandbox de l'opérateur ou simulateur SahelPay | Réelles, l'argent arrive sur votre compte Orange Money |
+| **Transactions** | Simulateur SahelPay ou page de test d'Orange | Réelles, l'argent arrive sur votre compte Orange Money |
 
 Le sandbox est un mode logique porté par la clé `sk_test_...`. N'utilisez pas de base URL différente pour les SDK. Un compte sans accès production fonctionne entièrement en sandbox.
 
@@ -22,48 +22,56 @@ Le sandbox est un mode logique porté par la clé `sk_test_...`. N'utilisez pas 
 
 | Metadata | Option SDK | Effet |
 |----------|------------|-------|
-| `sandbox: true` | `sandbox` | Appelle l'**environnement de test de l'opérateur**. Valide l'intégration de bout en bout. |
-| `sahelpay_mock: true` | `mock` | Utilise le **simulateur SahelPay**. Aucun appel opérateur. |
+| aucune (par défaut) | | **Simulateur SahelPay** : vous choisissez l'issue du paiement. Aucun appel opérateur. |
+| `sandbox: true` | `sandbox` | Ouvre la **page de test d'Orange**. Argent fictif. |
 
-Ces métadonnées sont réservées aux clés de test : en production, elles sont refusées avec une erreur `400`.
+`sahelpay_mock: true` (option SDK `mock`) demande explicitement le simulateur ; il l'emporte sur `sandbox`. Ces métadonnées sont réservées aux clés de test : en production, elles sont refusées avec une erreur `400`.
+
+Vous n'avez besoin d'aucune clé Orange pour tester : votre clé `sk_test_...` suffit.
 
 ## Simulateur SahelPay
 
-Avec `sahelpay_mock: true`, le statut final est piloté par le montant :
-
-| Montant | Comportement |
-|---------|--------------|
-| `4000` | Paiement réussi |
-| `4001` | Paiement échoué (solde insuffisant) |
-| `4002` | Paiement en attente |
-| `4003` | Paiement échoué (erreur opérateur) |
-| Autre montant valide | Paiement réussi |
-
-La simulation démarre à l'initiation du paiement. Utilisez donc `hosted_checkout: false` (initiation immédiate), puis appelez `GET /v1/payments/{id}/status` : SahelPay applique le statut simulé et émet le webhook correspondant.
+1. Créez un paiement avec votre clé de test.
 
 ```bash
 curl -X POST https://api.sahelpay.ml/v1/payments \
   -H "Authorization: Bearer sk_test_xxx" \
   -H "Content-Type: application/json" \
-  -H "X-Idempotency-Key: test-4000-1" \
+  -H "X-Idempotency-Key: test-1" \
   -d '{
-    "amount": 4000,
+    "amount": 1000,
     "currency": "XOF",
-    "payment_method": "ORANGE_MONEY",
-    "customer_phone": "+22370123456",
     "client_reference": "order_test_1",
-    "hosted_checkout": false,
-    "metadata": { "sahelpay_mock": true }
+    "hosted_checkout": true
   }'
+```
 
+2. Ouvrez l'adresse `checkout_url` de la réponse dans un navigateur, puis cliquez sur **Payer**.
+3. Sur l'écran du simulateur, choisissez **Valider le paiement**, **Refuser le paiement** ou **Laisser expirer**.
+4. Lisez le statut, ou attendez le webhook :
+
+```bash
 curl https://api.sahelpay.ml/v1/payments/<id>/status \
   -H "Authorization: Bearer sk_test_xxx"
 ```
 
-<Note>
-  Avec `hosted_checkout: true` (défaut des SDKs), le paiement reste `INITIATED` jusqu'à ce que le client
-  ouvre le checkout : la simulation ne s'applique qu'à partir de ce moment.
-</Note>
+Le paiement reste `INITIATED` tant que personne n'a cliqué sur **Payer**. `hosted_checkout: true` est obligatoire : `false` ou absent renvoie `400`.
+
+### Montants à issue imposée
+
+Pour ces montants, le simulateur impose le résultat après **Payer** puis **Continuer** :
+
+| Montant | Résultat |
+|---------|----------|
+| `4000` | Paiement réussi |
+| `4001` | Paiement échoué |
+| `4002` | Paiement en attente |
+| `4003` | Paiement échoué |
+| `4004` | Paiement expiré |
+
+## Page de test d'Orange
+
+Ajoutez `"metadata": { "sandbox": true }` à la création. La page de paiement affiche « Orange Money (bac à sable) » et **Payer** ouvre la page de test d'Orange. Pour y terminer un paiement, il faut un compte de test fourni par Orange ; sans lui, commencez par le simulateur. Un paiement abandonné finit par échouer.
 
 ## Tester les webhooks
 
@@ -73,20 +81,13 @@ curl https://api.sahelpay.ml/v1/payments/<id>/status \
 # Exposer votre serveur local
 ngrok http 3000
 
-# Configurer l'URL dans le dashboard
+# Ajouter l'URL dans Applications > votre application > Webhooks
 # https://xxxx.ngrok.io/api/webhooks/sahelpay
 ```
 
-### Déclencher un webhook manuellement
+### Envoyer un événement de test
 
-```bash
-curl -X POST https://api.sahelpay.ml/v1/webhooks/test \
-  -H "Authorization: Bearer sk_test_xxx"
-```
-
-Cet endpoint envoie un événement `webhook.test` vers l'URL webhook configurée dans le dashboard. Pour un vrai `payment.success` ou `payment.failed`, utilisez le simulateur ci-dessus.
-
-En sandbox, `GET /v1/webhooks/events` liste les derniers événements émis pour votre compte (utilisé par la CLI de test).
+Dans le tableau de bord : **Applications** → votre application → **Webhooks**, ouvrez l'endpoint puis cliquez sur **Envoyer un test**. SahelPay lui envoie un événement `webhook.test`. Pour un vrai `payment.success` ou `payment.failed`, utilisez le simulateur ci-dessus.
 
 ## Checklist avant production
 - [ ] KYC validé, [compte Orange Money](/guides/orange-account) validé, offre payée et accès production accordé (voir [Passer en production](/guides/going-live))

@@ -5,6 +5,12 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 22 décembre 2026 — guide de test à jour
+
+- `hosted_checkout: true` est obligatoire sur `POST /v1/payments` (`false` ou absent : `400`). Les SDKs l'envoient déjà par défaut.
+- Avec une clé de test, le simulateur SahelPay est utilisé par défaut ; `metadata.sandbox: true` ouvre la page de test d'Orange.
+- L'événement `webhook.test` s'envoie depuis le tableau de bord. Voir [Tests](/guides/testing).
+
 ## 4 décembre 2026 — `@sahelpay/sdk` 1.4.1 sur npm
 
 - Le paquet JavaScript exporte `ErrorCodes` et le type TypeScript `ErrorCode`.

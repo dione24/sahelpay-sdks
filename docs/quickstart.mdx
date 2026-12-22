@@ -9,8 +9,8 @@ Ce guide vous montre comment accepter votre premier paiement mobile money avec S
 
 ## Prérequis
 
-- Un compte SahelPay ([inscription gratuite](https://app.sahelpay.ml/register), mode test immédiat)
-- Vos clés API de test (`sk_test_...`, disponibles dans le dashboard)
+- Un compte SahelPay ([inscription gratuite](https://dashboard.sahelpay.africa/inscription), mode test immédiat)
+- Vos clés API de test (`sk_test_...`, dans **Applications** → votre application → **Clés API et réglages**)
 
 <Note>
   La sandbox est gratuite et ne demande aucun compte Orange Money. Pour les paiements réels : KYC, [compte Orange Money](/guides/orange-account) validé, offre payée et accès production accordé par SahelPay (voir [Passer en production](/guides/going-live)).
@@ -104,19 +104,19 @@ redirect(payment.redirect_url)
 </CodeGroup>
 
 <Note>
-  Les SDKs demandent `hosted_checkout: true` par défaut : `redirect_url` pointe alors vers le checkout hébergé SahelPay. Avec `hosted_checkout: false` (défaut de l'API brute), SahelPay initie directement le paiement mobile money et `redirect_url` pointe vers la page de l’opérateur.
+  `hosted_checkout: true` est **obligatoire** avec l'API brute (`400` sinon) ; les SDKs l'envoient par défaut. `redirect_url` et `checkout_url` pointent vers la page de paiement SahelPay.
 </Note>
 
 ## 2. Rediriger le client
 
-Redirigez le client vers `redirect_url`. Il valide le paiement sur la page de l'opérateur.
+Redirigez le client vers `redirect_url`. Il clique sur **Payer**, puis valide sur la page de l'opérateur.
 
 ```javascript
 window.location.href = payment.redirect_url;
 ```
 
 <Note>
-  Deux modes de test : `metadata.sahelpay_mock: true` (option SDK `mock`) utilise le simulateur SahelPay et n'appelle pas l'opérateur, tandis que `metadata.sandbox: true` (option SDK `sandbox`) appelle l'environnement de test de l'opérateur. Voir le [guide de test](/guides/testing).
+  Avec une clé de test, **Payer** ouvre le simulateur SahelPay, où vous choisissez l'issue. Avec `metadata.sandbox: true` (option SDK `sandbox`), il ouvre la page de test d'Orange. Voir le [guide de test](/guides/testing).
 </Note>
 
 ## 3. Recevoir le webhook
@@ -203,7 +203,7 @@ L’alias `MOBILE_MONEY` est également accepté.
     Configurer et sécuriser vos webhooks
   </Card>
   <Card title="Tests" icon="flask" href="/guides/testing">
-    Sandbox opérateur et simulateur SahelPay
+    Simulateur SahelPay et page de test d'Orange
   </Card>
   <Card title="SDKs" icon="box" href="/sdks/overview">
     Installer les SDKs officiels

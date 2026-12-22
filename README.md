@@ -67,8 +67,8 @@ Voir [l'historique des changements](https://docs.sahelpay.ml/resources/changelog
 ### Environnements & base URL
 
 - **API** : `https://api.sahelpay.ml`, en sandbox comme en production. La clé (`sk_test_...` / `sk_live_...`) détermine le mode.
-- **Dashboard** : [app.sahelpay.ml](https://app.sahelpay.ml/dashboard).
-- **Simulateur SahelPay** (aucun appel opérateur) : option SDK `mock: true` ou `metadata.sahelpay_mock: true`. Le statut final dépend du montant (4000 réussi, 4001 échoué, 4002 en attente, 4003 erreur opérateur).
+- **Dashboard** : [dashboard.sahelpay.africa](https://dashboard.sahelpay.africa).
+- **Simulateur SahelPay** (aucun appel opérateur) : par défaut avec une clé de test. Ouvrez `redirect_url`, cliquez sur « Payer » et choisissez l'issue ; `4000` réussit, `4001` échoue, `4002` reste en attente.
 - **Sandbox Orange** : option SDK `sandbox: true` ou `metadata.sandbox: true`.
 - Ces deux métadonnées sont refusées avec une clé live.
 
