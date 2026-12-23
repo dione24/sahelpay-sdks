@@ -68,7 +68,17 @@ Voir [Codes d'erreur](/resources/error-codes).
 
 ## Rate limiting
 
-Limite par défaut : **100 requêtes par minute**. Certaines routes sont plus strictes, notamment `POST /v1/payments` (10 par minute). Au-delà : `429 RATE_LIMIT_EXCEEDED`.
+Limites par minute :
+
+| Requête | Limite | Comptée par |
+|---------|--------|-------------|
+| `POST /v1/payments` | **120** | clé API |
+| Lecture du statut d'un paiement | **240** | clé API |
+| Recherche de paiements | 100 | clé API |
+| Abonnements | 100 | clé API |
+| Toutes les requêtes `/v1` réunies | 300 | adresse IP de votre serveur |
+
+Au-delà : `429 RATE_LIMIT_EXCEEDED`. Attendez la durée indiquée par l'en-tête `Retry-After`, puis réessayez avec la même `X-Idempotency-Key`. Besoin de plus ? Écrivez à support@sahelpay.africa.
 
 ## Idempotence
 

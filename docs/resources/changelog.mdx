@@ -5,6 +5,12 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 23 décembre 2026 — limites relevées
+
+- `POST /v1/payments` : 120 créations par minute et par clé API, au lieu de 10.
+- Lecture du statut d'un paiement : 240 par minute et par clé API, au lieu de 60.
+- Toutes les limites : [Référence API](/api-reference/overview#rate-limiting).
+
 ## 23 décembre 2026 — paiement direct pour les apps mobiles
 
 - `hosted_checkout: false` est accepté sur `POST /v1/payments`, avec `return_url` obligatoire. `checkout_url` renvoie alors tout de suite vers Orange Money, puis vers votre `return_url`, sans afficher la page SahelPay. Elle ne s'affiche que si Orange Money n'ouvre pas le paiement.
