@@ -163,6 +163,8 @@ export async function POST(request) {
 
 Après un paiement **confirmé par le serveur** (`SUCCESS`), la page de paiement SahelPay redirige automatiquement le client vers votre `return_url` après quelques secondes (un lien « Retour au site marchand » reste affiché). Un paiement en attente, échoué ou non vérifié ne déclenche jamais de redirection automatique.
 
+Avec `hosted_checkout: false`, c'est différent : le client revient sur `return_url` tout de suite, même si le paiement est en attente ou a échoué. Lisez toujours le statut depuis votre serveur.
+
 SahelPay n'ajoute aucun paramètre à votre `return_url` : incluez-y votre propre référence de commande. L'URL doit être en `https://` et hors des domaines SahelPay, sinon la page de paiement ne propose aucun retour.
 
 ```javascript

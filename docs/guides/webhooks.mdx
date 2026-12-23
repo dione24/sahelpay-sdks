@@ -63,6 +63,7 @@ Les webhooks vous notifient en temps réel des changements de statut. Configurez
 }
 ```
 
+- **`livemode` : en production, refusez tout événement où il ne vaut pas `true`.** Un paiement de test est signé de la même façon, mais il n'y a pas d'argent.
 - `data.id` est l'identifiant du paiement SahelPay ; `data.reference_id` vaut votre `client_reference`, ou l'`id` à défaut.
 - `data.metadata` ne contient que `description` et `marketplace` : vos métadonnées personnalisées ne sont pas renvoyées. Utilisez `client_reference` pour retrouver votre commande.
 
