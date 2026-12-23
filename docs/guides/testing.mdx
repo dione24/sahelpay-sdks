@@ -55,7 +55,7 @@ curl https://api.sahelpay.ml/v1/payments/<id>/status \
   -H "Authorization: Bearer sk_test_xxx"
 ```
 
-Le paiement reste `INITIATED` tant que personne n'a cliqué sur **Payer**. `hosted_checkout: true` est obligatoire : `false` ou absent renvoie `400`.
+Le paiement reste `INITIATED` tant que personne n'a cliqué sur **Payer**. `hosted_checkout` est obligatoire : absent, il renvoie `400`. Avec `false`, ouvrir `checkout_url` mène directement au simulateur.
 
 ### Montants à issue imposée
 

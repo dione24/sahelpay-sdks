@@ -104,7 +104,7 @@ redirect(payment.redirect_url)
 </CodeGroup>
 
 <Note>
-  `hosted_checkout: true` est **obligatoire** avec l'API brute (`400` sinon) ; les SDKs l'envoient par défaut. `redirect_url` et `checkout_url` pointent vers la page de paiement SahelPay.
+  `hosted_checkout` est **obligatoire** avec l'API brute (`400` sinon) ; les SDKs envoient `true` par défaut. `redirect_url` et `checkout_url` pointent vers la page de paiement SahelPay. Avec `false`, cette adresse renvoie directement vers Orange Money, utile dans une app mobile.
 </Note>
 
 ## 2. Rediriger le client

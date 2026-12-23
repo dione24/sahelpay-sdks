@@ -5,6 +5,12 @@ description: "Ce qui a changé côté API pour les intégrateurs"
 
 # Historique des changements
 
+## 23 décembre 2026 — paiement direct pour les apps mobiles
+
+- `hosted_checkout: false` est accepté sur `POST /v1/payments`, avec `return_url` obligatoire. `checkout_url` renvoie alors tout de suite vers Orange Money, puis vers votre `return_url`, sans afficher la page SahelPay. Elle ne s'affiche que si Orange Money n'ouvre pas le paiement.
+- L'arrivée sur `return_url` ne prouve pas le paiement : lisez le statut depuis votre serveur, ou attendez le webhook.
+- Avec `true`, rien ne change.
+
 ## 22 décembre 2026 — documentation limitée aux routes disponibles
 
 - Les pages des routes absentes de l'API ont été retirées : liens de paiement, portail client, liste, détail, réconciliation et expiration des paiements, historique des webhooks, factures et clients, annulation d'abonnement, relances, remboursements. Ces routes répondent `404`.

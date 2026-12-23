@@ -39,7 +39,7 @@ POST /v1/payments
 | `client_reference` | string | | Votre référence de commande (120 caractères max), renvoyée dans les webhooks |
 | `return_url` | string | | URL HTTPS de votre site, hors domaines SahelPay. Le client y est renvoyé automatiquement après un paiement confirmé |
 | `success_url` / `cancel_url` | string | | URLs complémentaires conservées sur le paiement |
-| `hosted_checkout` | boolean | ✅ | Doit valoir `true` : `redirect_url` = page de paiement SahelPay. `false` ou absent : `400`. Les SDKs envoient `true` par défaut |
+| `hosted_checkout` | boolean | ✅ | `true` : la page de paiement SahelPay s'affiche. `false` : `checkout_url` renvoie tout de suite vers Orange Money, puis vers votre `return_url` (alors obligatoire). Absent : `400`. Les SDKs envoient `true` par défaut |
 | `metadata` | object | | Données libres. `sandbox: true` (page de test d'Orange) ou `sahelpay_mock: true` (simulateur, déjà le défaut) en test uniquement ; `marketplace` (objet, champs filtrés) |
 
 Les champs inconnus sont refusés (`400`).
