@@ -72,11 +72,11 @@ Limites par minute :
 
 | Requête | Limite | Comptée par |
 |---------|--------|-------------|
-| `POST /v1/payments` | **120** | clé API |
-| Lecture du statut d'un paiement | **240** | clé API |
+| `POST /v1/payments` | **500** | clé API |
+| Lecture du statut d'un paiement | **1 000** | clé API |
 | Recherche de paiements | 100 | clé API |
 | Abonnements | 100 | clé API |
-| Toutes les requêtes `/v1` réunies | 300 | adresse IP de votre serveur |
+| Toutes les requêtes `/v1` réunies | 2 000 | adresse IP de votre serveur |
 
 Au-delà : `429 RATE_LIMIT_EXCEEDED`. Attendez la durée indiquée par l'en-tête `Retry-After`, puis réessayez avec la même `X-Idempotency-Key`. Besoin de plus ? Écrivez à support@sahelpay.africa.
 

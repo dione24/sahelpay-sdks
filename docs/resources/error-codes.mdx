@@ -46,7 +46,7 @@ description: "Codes d'erreur renvoyés par l'API SahelPay"
 | `BAD_REQUEST` | 400 | Champ invalide (montant hors 100–5 000 000, téléphone non international, `provider` autre que `ORANGE_MONEY`, métadonnées de test en production, moyen de paiement en maintenance…) |
 | `IDEMPOTENCY_KEY_CONFLICT` | 409 | Même `X-Idempotency-Key` pour une demande différente |
 | `IDEMPOTENCY_KEY_REUSED` | 409 | Clé d'idempotence déjà utilisée par une autre application du compte |
-| `RATE_LIMIT_EXCEEDED` | 429 | Plus de 120 créations par minute avec la même clé API |
+| `RATE_LIMIT_EXCEEDED` | 429 | Plus de 500 créations par minute avec la même clé API |
 
 ## Compte Orange Money et production
 
